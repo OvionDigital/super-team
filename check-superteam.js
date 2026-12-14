@@ -166,8 +166,71 @@ async function crawlPlayers(seq, lineupIds) {
       players: ownCount, clubs: clubCount
     },
     actual,
+    poolOf: playerPool,
     views: lineupIds.map((id, i) => ({ id, view: views[i] }))
   };
+}
+
+/* ---------- punten van ALLE spelers, uit de wedstrijdverslagen ----------
+ * De puntenoverzichten per opstelling dekken alleen spelers die iemand heeft.
+ * Voor de rest rekenen we de cijfers zelf uit /matches/{id}/view na, met
+ * dezelfde regels als Superteam (getoetst: identiek voor alle gekozen spelers). */
+async function crawlMatchStats(seasonId, first, clubs) {
+  const byKey = await loadPool();
+  const roundList = (await get(`/seasons/${seasonId}/rounds`)).models.filter(r => r.sequence >= first);
+  const perRound = await pool(roundList, 4, r => get(`/rounds/${r.id}/matches`).then(m => m.models || []));
+  const played = perRound.flat().filter(m => m.homeScore != null && m.awayScore != null);
+  const views = await pool(played, 4, m => get(`/matches/${m.id}/view`).then(v => v.models && v.models[0]).catch(() => null));
+  const lists = await pool(played, 4, m => get(`/matches/${m.id}/players`).then(v => v.models || []).catch(() => []));
+  if (views.filter(Boolean).length < played.length) throw new Error('Niet alle wedstrijdverslagen opgehaald.');
+
+  const info = new Map();
+  lists.flat().forEach(p => info.set(p.id, p));
+  const st = new Map();
+  const row = (id, club) => {
+    if (!st.has(id)) st.set(id, { club: null, m: 0, tp: 0, cs: 0, g: 0, y: 0, y2: 0, r: 0, og: 0, ps: 0, pm: 0 });
+    const s = st.get(id);
+    if (club) s.club = club;
+    return s;
+  };
+  played.forEach((m, i) => {
+    const v = views[i];
+    for (const side of ['home', 'away']) {
+      const home = side === 'home';
+      const gf = home ? m.homeScore : m.awayScore, ga = home ? m.awayScore : m.homeScore;
+      const club = clubs[home ? m.homeClubId : m.awayClubId];
+      for (const [slot, e] of Object.entries(v[side] || {})) {
+        const s = row(e.playerId, club);
+        if (!(Number(slot) <= 11 || e.replacementPlayerId != null)) continue; // bankzitter, niet ingevallen
+        s.m++;
+        s.tp += gf > ga ? 3 : gf === ga ? 1 : 0;
+        if (ga === 0) s.cs++;
+        s.g += (e.goals || []).length;
+        s.og += (e.ownGoals || []).length;
+        if (e.yellow != null) s.y++;
+        if (e.yellow2 != null) s.y2++;
+        if (e.red != null) s.r++;
+        for (const p of e.penalties || []) {
+          if (p.hit) s.g++;
+          else { s.pm++; if (p.keeperId) row(p.keeperId).ps++; }
+        }
+      }
+    }
+  });
+
+  const actual = {};
+  let unmatched = 0;
+  for (const [id, s] of st) {
+    const p = matchPlayer(byKey, info.get(id) || {}, s.club);
+    if (!p) { if (s.m) unmatched++; continue; }
+    if (actual[p.id]) continue;
+    const { club, ...x } = s;
+    if (p.pos !== 'keeper' && p.pos !== 'verdediger') x.cs = 0;
+    if (p.pos !== 'keeper') x.ps = 0;
+    actual[p.id] = { ...x, tpm: 1, csm: 1 };
+  }
+  console.log(`Wedstrijdverslagen: ${played.length} wedstrijden, ${Object.keys(actual).length} spelers, ${unmatched} spelers met minuten niet in de spelerslijst.`);
+  return actual;
 }
 
 /* ---------- opstellingen bewaren voor de voorlopige stand ---------- */
@@ -365,12 +428,28 @@ async function main() {
   // 2. Spelerspunten + populariteit: bij een gewijzigde stand of als ze achterlopen.
   const asOf = `tot en met ronde ${cur.ronde}`;
   const changed = prevState.signature !== signature;
-  if (changed || !data.actual || !data.squads || data.actual.asOf !== asOf || process.env.FORCE_CRAWL) {
+  if (changed || !data.actual || !data.squads || data.actual.asOf !== asOf || data.actual.allPlayers === undefined || !data.mine || process.env.FORCE_CRAWL) {
     const lineupIds = cur.standings.models.map(m => m.lineupId);
     const res = await crawlPlayers(cur.seq, lineupIds);
-    data.actual = { asOf, players: res.actual };
     data.ownership = { asOf, ...res.ownership };
     data.squads = await buildSquads(res.views, data.squads);
+
+    // Spelers die niemand heeft: zelf narekenen. De officiele cijfers gaan voor.
+    let extra = null;
+    try { extra = await crawlMatchStats(edition.seasonId, edition.first, data.squads.clubs); }
+    catch (err) { console.error('Punten van niet-gekozen spelers mislukt:', err); }
+    data.actual = { asOf, allPlayers: !!extra, players: { ...(extra || {}), ...res.actual } };
+
+    // Eigen elftallen als spelers-id's uit de spelerslijst (voor de wisselhulp).
+    const mine = MY_LINEUPS.map(t => {
+      const v = res.views.find(x => x.id === t.lineupId);
+      const lu = v && v.view && v.view.models && v.view.models[0];
+      const list = (lu && (lu.players || lu.subs)) || [];
+      const ids = list.map(e => (res.poolOf.get(e.playerId) || {}).id).filter(Boolean);
+      return { lineupId: t.lineupId, naam: t.naam, players: ids };
+    });
+    if (mine.every(t => t.players.length === 11)) data.mine = mine;
+    else console.error('Niet alle spelers van de eigen elftallen herkend:', mine.map(t => t.players.length).join('/'));
   }
 
   // 3. Voorlopige stand. Een storing hier mag de rest van de run niet raken.

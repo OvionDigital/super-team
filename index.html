@@ -685,6 +685,43 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
   }
   @media(max-width:900px){.dHalf{grid-column:span 12}}
 
+  /* wisselhulp */
+  .swTop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+  .swTop .segs{margin-bottom:0}
+  .swSum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:2px 0 12px}
+  .swSum .big{font-size:38px;font-weight:700;font-stretch:88%;line-height:1.05;color:var(--good)}
+  .swSum .ln{font-size:14px;color:var(--muted);font-stretch:94%}
+  .swSum .ln b{color:var(--ink);font-weight:600}
+  .swRow{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 52px;align-items:center;gap:8px;
+    padding:9px 0;border-top:1px solid var(--line2)}
+  .swRow:first-child{border-top:none}
+  .swP{display:flex;align-items:center;gap:8px;min-width:0}
+  .swP .cd{width:24px;height:24px}
+  .swP .t{display:flex;flex-direction:column;min-width:0}
+  .swP b{font-weight:550;font-size:15px;font-stretch:96%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .swP small{font-size:12.5px;color:var(--muted);font-stretch:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .swP.out b{color:var(--muted);font-weight:450}
+  .swArw{color:var(--muted);text-align:center}
+  .swGain{text-align:right;font-weight:600;font-size:15px;color:var(--good);white-space:nowrap}
+  .swGain.neg{color:var(--out)}
+  .swAlt{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  .swAlt summary{cursor:pointer;font-size:14px;font-weight:600;font-stretch:92%;padding:4px 0;color:var(--ink)}
+  .swOpt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid var(--line2);font-size:14px}
+  .swOpt:first-of-type{border-top:none}
+  .swOpt .nr{color:var(--muted);text-align:right}
+  .swOpt .ls{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .swOpt .ls span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .swOpt .ls em{font-style:normal;color:var(--muted)}
+  .swOpt .g{font-weight:600;color:var(--good);white-space:nowrap}
+  @media(max-width:640px){
+    .swRow{grid-template-columns:minmax(0,1fr) 46px;row-gap:4px}
+    .swRow .swArw{display:none}
+    .swRow .swP.out{grid-column:1/2}
+    .swRow .swP.in{grid-column:1/2;grid-row:2}
+    .swRow .swGain{grid-column:2;grid-row:1/3}
+    .swSum .big{font-size:32px}
+  }
+
   .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px;align-items:start}
   @media(max-width:1180px){.wrap{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}
     .pane[hidden]{display:none} .tabs{display:flex}}
@@ -1115,6 +1152,10 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="9"/><path d="m8.3 12.3 2.6 2.6 4.8-5.4"/></svg>
     Werkelijke punten</button>
+  <button id="navSwap" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg>
+    Wissels</button>
   <button id="themeBtn" class="theme" title="Wissel tussen licht en donker" aria-pressed="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
       <circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M4.2 12H2M22 12h-2.2M6.3 6.3 4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5"/></svg>
@@ -1188,6 +1229,25 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
         <button class="btn" id="lvJump">Naar mijn plek</button></div>
       <div id="lvTable"></div>
     </section>
+  </div>
+</div>
+
+<div class="view" id="viewSwap" hidden>
+  <div class="dashGrid">
+    <section class="dwidget dFull">
+      <div class="dHead"><h3>Beste drie wissels achteraf <span class="dMeta" id="swAsOf"></span></h3>
+        <button class="dLink" data-goto="actual">Werkelijke punten</button></div>
+      <p class="dNote">Welke wissels hadden tot nu toe de meeste punten opgeleverd, als die spelers er vanaf het begin in hadden gestaan.
+        Alleen de punten die al gehaald zijn tellen, er zit geen voorspelling in. Steeds binnen €25 miljoen en met elf verschillende clubs.</p>
+      <div class="swTop">
+        <span class="dMeta">Formatie</span>
+        <div class="segs" id="swForm" role="group" aria-label="Formatie">
+          <button data-f="vast" aria-pressed="true">Zelfde formatie</button><button data-f="vrij" aria-pressed="false">4-4-2 of 4-3-3</button>
+        </div>
+      </div>
+      <p class="dNote" id="swWarn" hidden style="margin:10px 0 0"></p>
+    </section>
+    <div id="swTeams" style="display:contents"></div>
   </div>
 </div>
 
@@ -2677,7 +2737,7 @@ document.getElementById('themeBtn').onclick=()=>{
 /* ---------- navigatie ---------- */
 const nd=document.getElementById('navDash'),nb=document.getElementById('navBuild'),nx=document.getElementById('navXp'),
       nbe=document.getElementById('navBest'),nbp=document.getElementById('navPop'),
-      nba=document.getElementById('navActual'),nl=document.getElementById('navLive');
+      nba=document.getElementById('navActual'),nl=document.getElementById('navLive'),nsw=document.getElementById('navSwap');
 function nav(v){
   document.getElementById('viewDash').hidden=v!=='dash';
   document.getElementById('viewBuild').hidden=v!=='build';
@@ -2686,6 +2746,8 @@ function nav(v){
   document.getElementById('viewPop').hidden=v!=='pop';
   document.getElementById('viewActual').hidden=v!=='actual';
   document.getElementById('viewLive').hidden=v!=='live';
+  document.getElementById('viewSwap').hidden=v!=='swap';
+  nsw.setAttribute('aria-pressed',v==='swap');
   nd.setAttribute('aria-pressed',v==='dash');
   nb.setAttribute('aria-pressed',v==='build');
   nx.setAttribute('aria-pressed',v==='xp');
@@ -2693,7 +2755,7 @@ function nav(v){
   nbp.setAttribute('aria-pressed',v==='pop');
   nba.setAttribute('aria-pressed',v==='actual');
   nl.setAttribute('aria-pressed',v==='live');
-  const lbl={dash:'Dashboard',build:'Team bouwen',xp:'Verwachte punten',best:'Beste opstellingen',pop:'Populariteit',actual:'Werkelijke punten',live:'Live stand'};
+  const lbl={dash:'Dashboard',build:'Team bouwen',xp:'Verwachte punten',best:'Beste opstellingen',pop:'Populariteit',actual:'Werkelijke punten',live:'Live stand',swap:'Wissels'};
   document.getElementById('tbTitle').textContent=lbl[v]||'Superteam';
   closeMenu();window.scrollTo(0,0);
   if(v==='dash')renderDashboard();
@@ -2702,6 +2764,7 @@ function nav(v){
   else if(v==='best')renderForce();
   else if(v==='pop'){renderPop();renderPopClubs();}
   else if(v==='live')renderLive();
+  else if(v==='swap')renderSwaps();
   else{renderActList();renderHistory();}
 }
 const sideNav=document.getElementById('sideNav'),scrim=document.getElementById('scrim'),menuBtn=document.getElementById('menuBtn');
@@ -2713,7 +2776,7 @@ menuBtn.onclick=()=>sideNav.classList.contains('open')?closeMenu():openMenu();
 scrim.onclick=closeMenu;
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 nd.onclick=()=>nav('dash');
-nb.onclick=()=>nav('build');nx.onclick=()=>nav('xp');nbe.onclick=()=>nav('best');nbp.onclick=()=>nav('pop');nba.onclick=()=>nav('actual');nl.onclick=()=>nav('live');
+nb.onclick=()=>nav('build');nx.onclick=()=>nav('xp');nbe.onclick=()=>nav('best');nbp.onclick=()=>nav('pop');nba.onclick=()=>nav('actual');nl.onclick=()=>nav('live');nsw.onclick=()=>nav('swap');
 document.getElementById('bMk').addEventListener('click',e=>{
   const b=e.target.closest('[data-bmk]');if(!b)return;
   B.onlyOn=b.dataset.bmk==='on';
@@ -2760,6 +2823,131 @@ document.getElementById('aClub').innerHTML=CLUBS.map(c=>
   `<button class="chip club" data-club="${esc(c)}" aria-pressed="false">${shirt(c)}${esc(c)}</button>`).join('');
 document.getElementById('aPos').innerHTML='KVMA'.split('').map(k=>
   `<button class="chip" data-pos="${k}" aria-pressed="false">${posb(k)}${POSN[k]}s</button>`).join('');
+/* ---------- wisselhulp ---------- */
+/* Zoekt binnen max wissels de combinatie die met de punten tot nu toe het meest
+   had opgeleverd. Regels: 11 verschillende clubs, budget, 4-4-2 of 4-3-3. */
+function swapSearch(squad,cands,ptsOf,opt){
+  const max=opt.max||3,top=opt.top||10,flex=!!opt.flex;
+  const byPos={K:[],V:[],M:[],A:[]};
+  cands.forEach(p=>byPos[p.pos].push(p));
+  Object.values(byPos).forEach(l=>l.sort((a,b)=>ptsOf(b)-ptsOf(a)||a.prijs-b.prijs));
+  const res=[];let floor=0; /* alleen echte winst telt */
+  const keep=r=>{res.push(r);res.sort((a,b)=>b.gain-a.gain||a.cost-b.cost);if(res.length>top)res.pop();
+    if(res.length>=top)floor=res[res.length-1].gain;};
+  const n=squad.length;
+  const combos=[];
+  (function rec(start,acc){if(acc.length)combos.push(acc.slice());if(acc.length===max)return;
+    for(let i=start;i<n;i++){acc.push(i);rec(i+1,acc);acc.pop();}})(0,[]);
+  for(const R of combos){
+    const outs=R.map(i=>squad[i]),rem=squad.filter((_,i)=>!R.includes(i));
+    const clubs=new Set(rem.map(p=>p.club));
+    const left=opt.budget-rem.reduce((a,p)=>a+p.prijs,0);
+    const outPts=outs.reduce((a,p)=>a+ptsOf(p),0);
+    const have={K:0,V:0,M:0,A:0};rem.forEach(p=>have[p.pos]++);
+    const needs=new Set();
+    const forms=flex?Object.keys(FORMS):[opt.form];
+    for(const f of forms){
+      const need=[];let ok=true;
+      for(const k of 'KVMA'){const d=FORMS[f][k]-have[k];if(d<0){ok=false;break;}for(let j=0;j<d;j++)need.push(k);}
+      if(ok&&need.length===R.length)needs.add(need.join(''));
+    }
+    for(const nd of needs){
+      const slots=nd.split('');
+      const ub=slots.map(k=>byPos[k].length?ptsOf(byPos[k][0]):-1e9);
+      const pick=[];
+      (function dfs(j,from,sum,cost,used){
+        if(j===slots.length){const gain=sum-outPts;
+          if(gain>0&&(res.length<top||gain>floor))keep({outs,ins:pick.slice(),gain,cost:cost-outs.reduce((a,p)=>a+p.prijs,0),
+            form:Object.keys(FORMS).find(f=>'KVMA'.split('').every(k=>FORMS[f][k]===have[k]+slots.filter(s=>s===k).length))});
+          return;}
+        const k=slots[j],l=byPos[k],st=j>0&&slots[j-1]===k?from:0;
+        let rest=0;for(let x=j+1;x<slots.length;x++)rest+=ub[x];
+        for(let i=st;i<l.length;i++){
+          const p=l[i],v=ptsOf(p);
+          if(sum+v+rest-outPts<=(res.length<top?0:floor))break;
+          if(used.has(p.club)||cost+p.prijs>left)continue;
+          used.add(p.club);pick.push(p);
+          dfs(j+1,i+1,sum+v,cost+p.prijs,used);
+          pick.pop();used.delete(p.club);
+        }
+      })(0,0,0,0,new Set(clubs));
+    }
+  }
+  return res;
+}
+
+let MINE=null;
+const SW={flex:false,cache:{}};
+/* Terugval zolang data.json nog geen 'mine' heeft: eigen elftallen herkennen uit 'squads'. */
+function mineFromSquads(sq){
+  if(!sq||!sq.teams)return null;
+  const N=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  const key=n=>{const t=N(n).split(' '),r=t.slice(1);while(r.length&&PARTS.has(r[0]))r.shift();return [t[0],...r].join(' ');};
+  const idx=new Map();PLAYERS.forEach(p=>{const k=key(p.naam);if(!idx.has(k))idx.set(k,[]);idx.get(k).push(p);});
+  return LIVE_MINE.map(id=>{
+    const t=sq.teams.find(x=>x.id===id);if(!t)return null;
+    const ids=t.s.map(i=>{const q=sq.players[i];if(!q)return null;
+      const c=idx.get(key([q.f,q.x,q.l].filter(Boolean).join(' ')));if(!c)return null;
+      if(c.length===1)return c[0].id;const cl=N(q.c);
+      return (c.find(p=>cl.includes(N(p.club))||N(p.club).includes(cl))||c[0]).id;}).filter(Boolean);
+    return {lineupId:id,naam:t.n,players:ids};
+  }).filter(Boolean);
+}
+function swPerson(p,cls,sub){
+  return `<span class="swP ${cls}">${shirt(p.club)}<span class="t"><b title="${esc(p.naam)}">${esc(p.naam)}</b>
+    <small>${posb(p.pos)} ${sub} · €${p.prijs} · ${esc(p.club)}</small></span></span>`;
+}
+function swRankFor(total,myId){
+  const rows=LIVE&&LIVE.rows;if(!rows||!rows.length)return null;
+  return 1+rows.filter(r=>r.id!==myId&&r.o>total).length;
+}
+function renderSwaps(){
+  const W=document.getElementById('swTeams'),warn=document.getElementById('swWarn');
+  document.getElementById('swAsOf').textContent=S.actual&&S.actual.asOf?S.actual.asOf:'';
+  document.querySelectorAll('#swForm [data-f]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.f==='vrij')===SW.flex));
+  const all=!!(S.actual&&S.actual.allPlayers);
+  warn.hidden=all;
+  warn.textContent=all?'':'Let op: nog alleen punten van spelers die in minstens één team van de poule staan. Na de eerstvolgende controle telt de hele competitie mee.';
+  if(!MINE||!MINE.length){W.innerHTML='<section class="dwidget dFull"><p class="dEmpty">Je eigen elftallen zijn nog niet binnen.</p></section>';return;}
+  const pts=p=>actualOf(p)??0;
+  W.innerHTML=MINE.map(t=>{
+    const sq=t.players.map(byId).filter(Boolean);
+    if(sq.length!==11)return `<section class="dwidget dHalf"><div class="dHead"><h3>${esc(t.naam)}</h3></div>
+      <p class="dEmpty">Niet alle elf spelers herkend (${sq.length} van 11).</p></section>`;
+    const ids=new Set(sq.map(p=>p.id));
+    const form=sq.filter(p=>p.pos==='A').length===3?'433':'442';
+    const ck=t.lineupId+'|'+SW.flex+'|'+(S.actual&&S.actual.asOf)+'|'+t.players.join();
+    if(!SW.cache[ck]){
+      const cands=PLAYERS.filter(p=>!ids.has(p.id)&&actualOf(p)!==null);
+      SW.cache[ck]=swapSearch(sq,cands,pts,{budget:BUDGET,form,flex:SW.flex,max:3,top:6});
+    }
+    const res=SW.cache[ck],base=sq.reduce((a,p)=>a+pts(p),0),cost=sq.reduce((a,p)=>a+p.prijs,0);
+    const fl=f=>f==='433'?'4-3-3':'4-4-2';
+    const head=`<div class="dHead"><h3>${esc(t.naam)}</h3><span class="dMeta">${fl(form)} · €${cost} van €${BUDGET} · ${fmt1(base)} punten</span></div>`;
+    if(!res.length)return `<section class="dwidget dHalf">${head}<p class="dEmpty">Geen wissel had punten opgeleverd.</p></section>`;
+    const b=res[0],tot=base+b.gain,rk=swRankFor(tot,t.lineupId);
+    const now=(S.history&&S.history.length)?(S.history[S.history.length-1].teams||[]).find(x=>x.lineupId===t.lineupId):null;
+    const pair=r=>r.outs.map((o,i)=>[o,r.ins[i]]).sort((x,y)=>(pts(y[1])-pts(y[0]))-(pts(x[1])-pts(x[0])));
+    const rows=pair(b).map(([o,n])=>{const g=pts(n)-pts(o);
+      return `<div class="swRow">${swPerson(o,'out',fmt1(pts(o))+' pt')}<span class="swArw">→</span>
+        ${swPerson(n,'in',fmt1(pts(n))+' pt')}<span class="swGain ${g<0?'neg':''}">${g>0?'+':''}${fmt1(g)}</span></div>`;}).join('');
+    const alts=res.slice(1).map((r,i)=>`<div class="swOpt"><span class="nr">${i+2}</span><span class="ls">${pair(r).map(([o,n])=>
+        `<span><em>${esc(o.naam)}</em> → ${esc(n.naam)}</span>`).join('')}${r.form!==form?`<span><em>wordt ${fl(r.form)}</em></span>`:''}</span>
+        <span class="g">+${fmt1(r.gain)}</span></div>`).join('');
+    return `<section class="dwidget dHalf">${head}
+      <div class="swSum"><span class="big">+${fmt1(b.gain)}</span>
+        <span class="ln"><span><b>${fmt1(tot)}</b> punten in plaats van ${fmt1(base)}</span>
+        ${rk?`<span>· had je op <b>#${rk}</b> gestaan${now&&now.rank?` (nu #${now.rank})`:''}</span>`:''}</span>
+        <span class="ln">${b.form!==form?`Wordt ${fl(b.form)} · `:''}${b.cost===0?'Kost per saldo niets':b.cost<0?`Houdt €${-b.cost} over`:`Kost €${b.cost} extra`}</span></div>
+      <div class="dList">${rows}</div>
+      ${alts?`<details class="swAlt"><summary>Andere sterke combinaties</summary>${alts}</details>`:''}
+    </section>`;
+  }).join('');
+}
+document.getElementById('swForm').addEventListener('click',e=>{
+  const b=e.target.closest('[data-f]');if(!b)return;SW.flex=b.dataset.f==='vrij';renderSwaps();});
+document.getElementById('viewSwap').addEventListener('click',e=>{
+  const g=e.target.closest('[data-goto]');if(g)nav(g.dataset.goto);});
 /* ---------- live stand ---------- */
 let LIVE=null;
 const LIVE_MINE=[5485,5486];
@@ -2832,10 +3020,11 @@ async function loadCloudData(){
     if(Array.isArray(d.history))S.history=d.history;
     if(d.updatedAt)S.dataUpdatedAt=d.updatedAt;
     LIVE=d.live||null;
+    MINE=Array.isArray(d.mine)?d.mine:mineFromSquads(d.squads);
   }catch(e){ /* lokaal geopend zonder data.json, of geen netwerk: stil negeren */ }
 }
 (async()=>{await load();await loadCloudData();
   if(!S.theme)S.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
   applyTheme();render();renderClubCards();renderXHead();renderXList();renderPop();renderPopClubs();
-  renderActList();renderHistory();renderDashboard();renderLive();fit();})();
+  renderActList();renderHistory();renderDashboard();renderLive();renderSwaps();fit();})();
 </script>
