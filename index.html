@@ -508,7 +508,7 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
     --paper:#EDF0F3; --card:#FFFFFF; --ink:#17232F; --muted:#5E7186;
     --line:#D5DEE5; --line2:#E7EDF1; --accent:#2C55C6; --accent2:#5B8BF0;
     --good:#2E7D4F; --good2:#49B37B; --maybe:#B0740B; --out:#AE3A2E;
-    --goodbg:#EDF6F0; --maybebg:#FBF4E6; --outbg:#FAF0EE;
+    --goodbg:#EDF6F0; --maybebg:#FBF4E6; --outbg:#FAF0EE; --susp:#7446AE; --suspbg:#F3EEFA;
     --turf:#E3EDE6; --turf2:#D2E3D8; --turfline:#C7D9CD;
     --selbg:#F1F5FC; --ph:#9AA9B7; --badge:rgba(255,255,255,.75); --focus:#F5F8FD;
     --glass:rgba(255,255,255,.66); --glassBorder:rgba(255,255,255,.5); --hoverTint:rgba(23,35,47,.035);
@@ -522,7 +522,7 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
     --paper:#11161C; --card:#1A2129; --ink:#E7EDF3; --muted:#94A6B7;
     --line:#2E3A45; --line2:#242E38; --accent:#7FA3F0; --accent2:#A8C2F7;
     --good:#54A97A; --good2:#7DC79E; --maybe:#D2A044; --out:#DA7264;
-    --goodbg:#18291F; --maybebg:#2B2517; --outbg:#2C1D1B;
+    --goodbg:#18291F; --maybebg:#2B2517; --outbg:#2C1D1B; --susp:#B999E8; --suspbg:#261F33;
     --turf:#18241D; --turf2:#111C15; --turfline:#2A3A31;
     --selbg:#1C2734; --ph:#66788A; --badge:rgba(255,255,255,.10); --focus:#212C38;
     --glass:rgba(20,26,33,.62); --glassBorder:rgba(255,255,255,.08); --hoverTint:rgba(255,255,255,.045);
@@ -872,7 +872,50 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
   .pick.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
   .club{display:flex;align-items:center;gap:7px;min-width:0;color:var(--muted);font-size:14px;font-stretch:92%}
   .club span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .naam{font-weight:550;font-stretch:96%;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .naam{font-weight:550;font-stretch:96%;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    display:flex;align-items:center;gap:7px;min-width:0}
+  .naam .nmx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  /* blessures en schorsingen */
+  .inj{display:inline-flex;align-items:center;flex:0 0 auto;font-size:11.5px;font-weight:650;line-height:1;padding:3px 7px;
+    border-radius:20px;letter-spacing:.02em;white-space:nowrap;vertical-align:1px;font-stretch:96%;cursor:help}
+  .inj.out{color:var(--out);background:var(--outbg)}
+  .inj.doubt{color:var(--maybe);background:var(--maybebg)}
+  .inj.susp,.inj.na{color:var(--susp);background:var(--suspbg)}
+  small .inj{margin-right:5px;font-size:11px;padding:2px 6px}
+  .injTeam+.injTeam{margin-top:12px}
+  .injTeam .dSub{margin-bottom:2px}
+  .injOk{padding:6px 0 2px;color:var(--good);font-size:14px}
+  .injGroup{border-top:1px solid var(--line2)}
+  .injClub{display:flex;align-items:center;gap:8px;padding:12px 15px 4px;font-size:13px;font-weight:600;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.04em}
+  .injClub .cd{width:20px;height:20px}
+  .injClub em{font-style:normal;font-weight:400;text-transform:none;letter-spacing:0}
+  .injRow{display:grid;grid-template-columns:minmax(0,1.5fr) 96px minmax(0,1.3fr) 118px 74px;gap:12px;align-items:center;
+    padding:8px 15px;font-size:15px}
+  .injRow+.injRow{border-top:1px solid var(--line2)}
+  .injRow.mine{background:var(--selbg)}
+  .injRow .who{display:flex;align-items:center;gap:8px;min-width:0}
+  .injRow .who .t{display:flex;flex-direction:column;min-width:0}
+  .injRow .who b{font-weight:550;font-stretch:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .injRow .who small,.injRow .rd small,.injRow .tr small{font-size:12.5px;color:var(--muted);font-stretch:92%}
+  .injRow .rd,.injRow .tr{display:flex;flex-direction:column;min-width:0}
+  .injRow .rd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .injRow .own{text-align:right;color:var(--muted);font-size:14px}
+  .injRow .tag{font-size:11.5px;color:var(--accent);font-weight:600}
+  .injHead{display:grid;grid-template-columns:minmax(0,1.5fr) 96px minmax(0,1.3fr) 118px 74px;gap:12px;padding:9px 15px;
+    font-size:13px;color:var(--muted);border-bottom:1px solid var(--line2)}
+  .injHead span:last-child{text-align:right}
+  .injErr{margin:10px 15px 0;padding:8px 11px;border-radius:8px;background:var(--maybebg);color:var(--maybe);font-size:14px}
+  @media(max-width:640px){
+    .injHead{display:none}
+    .injRow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 13px}
+    .injRow .st{justify-self:end}
+    .injRow .rd,.injRow .tr{grid-column:1/-1;flex-direction:row;gap:6px;flex-wrap:wrap;font-size:14px}
+    .injRow .rd{padding-left:32px}.injRow .tr{padding-left:32px;color:var(--muted)}
+    .injRow .own{display:none}
+    .injClub{padding:11px 13px 3px}
+    #ijKind{flex-wrap:nowrap;overflow-x:auto;margin:0 -13px;padding:1px 13px 3px;scrollbar-width:none}
+  }
   .nw{display:flex;align-items:center;justify-content:flex-end}
   .noteBtn{width:32px;height:32px;border:1px solid var(--line);border-radius:7px;background:var(--card);
     color:var(--muted);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
@@ -1194,6 +1237,10 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg>
     Wissels</button>
+  <button id="navInj" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+    Blessures</button>
   <button id="themeBtn" class="theme" title="Wissel tussen licht en donker" aria-pressed="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
       <circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M4.2 12H2M22 12h-2.2M6.3 6.3 4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5"/></svg>
@@ -1212,6 +1259,12 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
           <div id="dwChart"></div>
         </div>
       </div>
+    </section>
+
+    <section class="dwidget dFull" id="dwInjBox">
+      <div class="dHead"><h3>Afwezig in mijn elftallen <span class="dMeta" id="dwInjFresh"></span></h3>
+        <button class="dLink" data-goto="inj">Alle blessures</button></div>
+      <div id="dwInj"></div>
     </section>
 
     <section class="dwidget dHalf">
@@ -1333,6 +1386,33 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
         </div>
       </div>
       <div id="gOut"></div>
+    </section>
+  </div>
+</div>
+
+<div class="view" id="viewInj" hidden>
+  <div class="xwrap">
+    <section class="panel">
+      <h2>Blessures en schorsingen <em id="ijCnt"></em></h2>
+      <p class="intro">Alle afwezigen en twijfelgevallen in de Eredivisie, met reden en verwachte terugkeer.
+        Een percentage is de kans dat de speler speelt. Bron: <a href="https://www.blessuresenschorsingen.nl/" target="_blank" rel="noopener">blessuresenschorsingen.nl</a>,
+        elk half uur opgehaald <span id="ijFresh"></span>.</p>
+      <p class="injErr" id="ijErr" hidden></p>
+      <div class="filters">
+        <div class="row">
+          <span class="ip"><input class="search" id="ijq" placeholder="Zoek op naam of club" autocomplete="off">
+            <button class="clrx" id="ijqClr" hidden title="Zoekterm wissen">×</button></span>
+          <button class="chip" id="ijMine" aria-pressed="false">Alleen mijn elftallen</button>
+        </div>
+        <div class="row" id="ijKind" role="group" aria-label="Soort">
+          <button class="chip" data-k="" aria-pressed="true">Alles</button>
+          <button class="chip" data-k="out" aria-pressed="false">Blessure</button>
+          <button class="chip" data-k="doubt" aria-pressed="false">Twijfel</button>
+          <button class="chip" data-k="susp" aria-pressed="false">Geschorst of afwezig</button>
+        </div>
+      </div>
+      <div class="injHead"><span>Speler</span><span>Status</span><span>Reden</span><span>Terug</span><span>Gekozen</span></div>
+      <div id="ijList"></div>
     </section>
   </div>
 </div>
@@ -1921,7 +2001,7 @@ function renderPool(){
         <button class="pick ${picked?'on':''}" data-pick="1" ${!picked&&why?'disabled title="'+esc(why)+'"':''}>${picked?'−':'+'}</button>
       </div>
       <div class="club">${shirt(p.club)}<span>${esc(p.club)}</span></div>
-      <div class="naam" title="${esc(p.naam)}">${esc(p.naam)}</div>
+      <div class="naam" title="${esc(p.naam)}"><span class="nmx">${esc(p.naam)}</span>${injb(p)}</div>
       <div>${posb(p.pos)}</div>
       <div>${prijs(p.prijs)}</div>
       <div class="xpv ${x===null?'none':''}">${x===null?'—':fmt1(x)}</div>
@@ -1969,7 +2049,7 @@ function renderSquad(){
       cells.push(`<div class="sl ${isOn(p.id)?'':'off'}">
         <span class="badge">${shirt(p.club)}
           <button class="rm" data-drop="${esc(p.id)}" title="${esc(p.naam)} uit je elftal halen">×</button></span>
-        <b title="${esc(p.naam)}">${esc(p.naam)}</b>
+        <b title="${esc(p.naam)}">${esc(p.naam)}</b>${injb(p)}
         <span class="cl">${esc(p.club)}</span>${prijs(p.prijs)}
         <span class="xpv ${x===null?'none':''}">${x===null?'geen cijfers':fmt1(x)+' xP'}</span></div>`);});
     for(let i=have.length;i<f[k];i++)cells.push(`<div class="sl free"><span class="ring"></span></div>`);
@@ -2061,7 +2141,7 @@ function renderXList(){
   L.innerHTML=r.map(p=>{
     const x=S.xp[p.id]||{},v=xpOf(p);
     return `<div class="xr" data-id="${esc(p.id)}">
-      <span class="who">${shirt(p.club)}${posb(p.pos)}<b title="${esc(p.naam)}">${esc(p.naam)}</b></span>
+      <span class="who">${shirt(p.club)}${posb(p.pos)}<b title="${esc(p.naam)}">${esc(p.naam)}</b>${injb(p)}</span>
       ${XCOL.map(c=>{const ok=useable(c.k,p.pos);
         const auto=ok&&((c.k==='tp'&&!x.tpm&&ppmOf(p.club)>0)||(c.k==='cs'&&!x.csm&&cspOf(p.club)>0));
         return `<input class="xin" type="number" min="0" step="1" data-xf="${c.k}"
@@ -2295,7 +2375,7 @@ document.getElementById('noteDlgCancel').onclick=()=>noteDlg.close();
 let DW={pos:''};
 function dRow(i,p,sub,valHtml){
   return `<div class="dRow"><span class="nr">${i}</span>
-    <span class="who">${shirt(p.club)}<span class="t"><b title="${esc(p.naam)}">${esc(p.naam)}</b><small>${esc(p.club)} · ${p.pos} · €${p.prijs}${sub?' · '+sub:''}</small></span></span>
+    <span class="who">${shirt(p.club)}<span class="t"><b title="${esc(p.naam)}">${esc(p.naam)}</b><small>${injb(p)}${esc(p.club)} · ${p.pos} · €${p.prijs}${sub?' · '+sub:''}</small></span></span>
     <span class="val">${valHtml}</span></div>`;
 }
 function fmtDate(iso){
@@ -2356,6 +2436,8 @@ function renderDashboard(){
       </div>`;}).join('');
   }else T.innerHTML='<p class="dEmpty">Nog geen stand opgehaald.</p>';
   document.getElementById('dwChart').innerHTML=rankChart(hist);
+
+  renderInjDash();
 
   /* --- topscorers --- */
   const own=S.ownership||{},tot=own.totalTeams||0;
@@ -2454,7 +2536,7 @@ function renderPop(){
       <button class="toggleSw" data-toggle="1" aria-pressed="${tOn}"
         title="${tOn?'Zet uit':'Zet aan'}" aria-label="${esc(p.naam)} aan of uit"></button>
       <div class="club">${shirt(p.club)}<span>${esc(p.club)}</span></div>
-      <div class="naam" title="${esc(p.naam)}">${esc(p.naam)}</div>
+      <div class="naam" title="${esc(p.naam)}"><span class="nmx">${esc(p.naam)}</span>${injb(p)}</div>
       <div>${posb(p.pos)}</div>
       <div>${prijs(p.prijs)}</div>
       <div class="ownwrap"><span class="ownbar"><i style="width:${Math.round(cnt/maxCount*100)}%"></i></span>
@@ -2553,7 +2635,7 @@ function renderActList(){
   L.innerHTML=r.map(p=>{
     const x=(S.actual&&S.actual.players&&S.actual.players[p.id])||{},v=actualOf(p);
     return `<div class="xr">
-      <span class="who">${shirt(p.club)}${posb(p.pos)}<b title="${esc(p.naam)}">${esc(p.naam)}</b></span>
+      <span class="who">${shirt(p.club)}${posb(p.pos)}<b title="${esc(p.naam)}">${esc(p.naam)}</b>${injb(p)}</span>
       ${XCOL.map(c=>{const ok=useable(c.k,p.pos);
         return `<span class="actval ${ok?'':'dim'}">${ok?(v===null?'':(x[c.k]??0)):''}</span>`;}).join('')}
       <span class="xpv ${v===null?'none':''}">${v===null?'—':fmt1(v)}</span>
@@ -2824,7 +2906,8 @@ document.getElementById('themeBtn').onclick=()=>{
 /* ---------- navigatie ---------- */
 const nd=document.getElementById('navDash'),nb=document.getElementById('navBuild'),nx=document.getElementById('navXp'),
       nbe=document.getElementById('navBest'),nbp=document.getElementById('navPop'),
-      nba=document.getElementById('navActual'),nl=document.getElementById('navLive'),nsw=document.getElementById('navSwap');
+      nba=document.getElementById('navActual'),nl=document.getElementById('navLive'),nsw=document.getElementById('navSwap'),
+      ninj=document.getElementById('navInj');
 function nav(v){
   document.getElementById('viewDash').hidden=v!=='dash';
   document.getElementById('viewBuild').hidden=v!=='build';
@@ -2834,6 +2917,8 @@ function nav(v){
   document.getElementById('viewActual').hidden=v!=='actual';
   document.getElementById('viewLive').hidden=v!=='live';
   document.getElementById('viewSwap').hidden=v!=='swap';
+  document.getElementById('viewInj').hidden=v!=='inj';
+  ninj.setAttribute('aria-pressed',v==='inj');
   nsw.setAttribute('aria-pressed',v==='swap');
   nd.setAttribute('aria-pressed',v==='dash');
   nb.setAttribute('aria-pressed',v==='build');
@@ -2842,7 +2927,7 @@ function nav(v){
   nbp.setAttribute('aria-pressed',v==='pop');
   nba.setAttribute('aria-pressed',v==='actual');
   nl.setAttribute('aria-pressed',v==='live');
-  const lbl={dash:'Dashboard',build:'Team bouwen',xp:'Verwachte punten',best:'Beste opstellingen',pop:'Populariteit',actual:'Werkelijke punten',live:'Live stand',swap:'Wissels'};
+  const lbl={dash:'Dashboard',build:'Team bouwen',xp:'Verwachte punten',best:'Beste opstellingen',pop:'Populariteit',actual:'Werkelijke punten',live:'Live stand',swap:'Wissels',inj:'Blessures'};
   document.getElementById('tbTitle').textContent=lbl[v]||'Superteam';
   closeMenu();window.scrollTo(0,0);
   if(v==='dash')renderDashboard();
@@ -2852,6 +2937,7 @@ function nav(v){
   else if(v==='pop'){renderPop();renderPopClubs();}
   else if(v==='live')renderLive();
   else if(v==='swap')renderSwaps();
+  else if(v==='inj')renderInj();
   else{renderActList();renderHistory();}
 }
 const sideNav=document.getElementById('sideNav'),scrim=document.getElementById('scrim'),menuBtn=document.getElementById('menuBtn');
@@ -2863,7 +2949,7 @@ menuBtn.onclick=()=>sideNav.classList.contains('open')?closeMenu():openMenu();
 scrim.onclick=closeMenu;
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 nd.onclick=()=>nav('dash');
-nb.onclick=()=>nav('build');nx.onclick=()=>nav('xp');nbe.onclick=()=>nav('best');nbp.onclick=()=>nav('pop');nba.onclick=()=>nav('actual');nl.onclick=()=>nav('live');nsw.onclick=()=>nav('swap');
+nb.onclick=()=>nav('build');nx.onclick=()=>nav('xp');nbe.onclick=()=>nav('best');nbp.onclick=()=>nav('pop');nba.onclick=()=>nav('actual');nl.onclick=()=>nav('live');nsw.onclick=()=>nav('swap');ninj.onclick=()=>nav('inj');
 document.getElementById('bMk').addEventListener('click',e=>{
   const b=e.target.closest('[data-bmk]');if(!b)return;
   B.onlyOn=b.dataset.bmk==='on';
@@ -2999,7 +3085,7 @@ const fl=f=>f==='433'?'4-3-3':'4-4-2';
 const formOf=ps=>Object.keys(FORMS).find(f=>'KVMA'.split('').every(k=>FORMS[f][k]===ps.filter(p=>p.pos===k).length))||null;
 function swPerson(p,cls,extra){
   return `<span class="swP ${cls}">${shirt(p.club)}<span class="t"><b title="${esc(p.naam)}">${esc(p.naam)}</b>
-    <small>${posb(p.pos)} ${fmt1(swPts(p))} pt · €${p.prijs} · ${esc(p.club)}</small></span>${extra||''}</span>`;
+    <small>${injb(p)}${posb(p.pos)} ${fmt1(swPts(p))} pt · €${p.prijs} · ${esc(p.club)}</small></span>${extra||''}</span>`;
 }
 function swRankFor(total,myId){
   const rows=LIVE&&LIVE.rows;if(!rows||!rows.length)return null;
@@ -3041,7 +3127,7 @@ function renderPzSugs(){
   const t=swTeam(),st=pzState(t),p=byId(SW.open);if(!p)return;
   const l=pzCands(t,st,p);
   box.innerHTML=l.length?l.map(({c,why})=>`<button class="pzSug" data-pick="${esc(c.id)}" ${why?'aria-disabled="true"':''}>
-      ${shirt(c.club)}<span class="t"><b>${esc(c.naam)}</b><small>${posb(c.pos)} €${c.prijs} · ${esc(c.club)}${why?` · <i>${esc(why)}</i>`:''}</small></span>
+      ${shirt(c.club)}<span class="t"><b>${esc(c.naam)}</b><small>${injb(c)}${posb(c.pos)} €${c.prijs} · ${esc(c.club)}${why?` · <i>${esc(why)}</i>`:''}</small></span>
       <span class="v">${fmt1(swPts(c))}<small>${swPts(c)-swPts(p)>=0?'+':''}${fmt1(swPts(c)-swPts(p))}</small></span></button>`).join('')
     :'<p class="note" style="padding:6px 0">Geen speler gevonden.</p>';
 }
@@ -3258,6 +3344,80 @@ document.getElementById('lvJump').onclick=()=>{
   const el=document.querySelector('#lvTable .lvRow.me');
   if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
 };
+/* ---------- blessures en schorsingen ---------- */
+let INJ=null,INJ_BY=new Map(),INJ_CLUB=new Map();
+const IJ={q:'',kind:'',mine:false};
+const INJ_POSK={KEE:'K',VER:'V',MID:'M',AAN:'A'};
+function setInjuries(d){
+  INJ=d&&Array.isArray(d.players)?d:null;INJ_BY=new Map();INJ_CLUB=new Map();
+  (INJ?INJ.players:[]).forEach(i=>{if(!i.id)return;INJ_BY.set(i.id,i);INJ_CLUB.set(i.club,i.id.split('|')[0]);});
+}
+const injOf=id=>INJ_BY.get(id)||null;
+const injKind=i=>i.type==='Schorsing'?'susp':i.type==='Niet beschikbaar'?'na':i.status==='OUT'?'out':'doubt';
+const injLabel=i=>({susp:'Geschorst',na:'Afwezig'})[injKind(i)]||i.status;
+function injTitle(i){
+  const k=injKind(i),kans=k==='doubt'?` (${i.status} kans om te spelen)`:'';
+  return `${i.type}: ${i.reden}${kans}. Terug: ${i.terugTekst||'onbekend'}`;
+}
+function injb(p){const i=p&&injOf(p.id);
+  return i?`<span class="inj ${injKind(i)}" title="${esc(injTitle(i))}">${esc(injLabel(i))}</span>`:'';}
+const injOrder=i=>({out:0,susp:1,na:1,doubt:2})[injKind(i)]*1000+(100-(parseInt(i.status)||0));
+function injMineIds(){const s=new Set();(MINE||[]).forEach(t=>t.players.forEach(id=>s.add(id)));return s;}
+function renderInjDash(){
+  const box=document.getElementById('dwInj');if(!box)return;
+  document.getElementById('dwInjFresh').textContent=INJ&&INJ.updatedAt?'bijgewerkt '+fmtDate(INJ.updatedAt):'';
+  if(!INJ){box.innerHTML='<p class="dEmpty">Nog geen blessures opgehaald.</p>';return;}
+  if(!MINE||!MINE.length){box.innerHTML='<p class="dEmpty">Je eigen elftallen zijn nog niet binnen.</p>';return;}
+  box.innerHTML=MINE.map(t=>{
+    const hit=t.players.map(id=>({p:byId(id),i:injOf(id)})).filter(x=>x.p&&x.i).sort((a,b)=>injOrder(a.i)-injOrder(b.i));
+    return `<div class="injTeam"><div class="dSub">${esc(t.naam)} <span class="dMeta">${hit.length?hit.length+' van 11':''}</span></div>
+      ${hit.length?hit.map((x,n)=>dRow(n+1,x.p,esc(x.i.reden),
+        `<b>${esc(x.i.terugTekst||'onbekend')}</b><small>terug</small>`)).join('')
+        :'<p class="injOk">Iedereen is fit en speelgerechtigd.</p>'}</div>`;
+  }).join('');
+}
+function renderInj(){
+  const L=document.getElementById('ijList');
+  const err=document.getElementById('ijErr');
+  err.hidden=!(INJ&&INJ.error);if(INJ&&INJ.error)err.textContent=INJ.error+' Je ziet de laatst bekende stand.';
+  document.getElementById('ijFresh').textContent=INJ&&INJ.updatedAt?'(laatste wijziging '+fmtDate(INJ.updatedAt)+')':'';
+  document.getElementById('ijqClr').hidden=!IJ.q;
+  if(!INJ){document.getElementById('ijCnt').textContent='';L.innerHTML='<p class="empty">Nog geen blessures opgehaald.</p>';return;}
+  const mine=injMineIds(),own=S.ownership||{},tot=own.totalTeams||0;
+  const r=INJ.players.filter(i=>{
+    const k=injKind(i);
+    if(IJ.kind&&!(IJ.kind===k||(IJ.kind==='susp'&&k==='na')))return false;
+    if(IJ.mine&&!(i.id&&mine.has(i.id)))return false;
+    if(IJ.q&&!(i.naam+' '+i.club+' '+(i.id||'')).toLowerCase().includes(IJ.q))return false;
+    return true;
+  });
+  document.getElementById('ijCnt').textContent=r.length+' van '+INJ.players.length;
+  if(!r.length){L.innerHTML='<p class="empty">Geen spelers voldoen aan deze filters.</p>';return;}
+  const groups=new Map();
+  r.forEach(i=>{if(!groups.has(i.club))groups.set(i.club,[]);groups.get(i.club).push(i);});
+  L.innerHTML=[...groups.entries()].sort((a,b)=>(INJ_CLUB.get(a[0])||a[0]).localeCompare(INJ_CLUB.get(b[0])||b[0],'nl')).map(([club,list])=>{
+    const pc=INJ_CLUB.get(club);
+    return `<div class="injGroup"><div class="injClub">${pc?shirt(pc):''}${esc(club)} <em>${list.length}</em></div>`+
+      list.sort((a,b)=>injOrder(a)-injOrder(b)).map(i=>{
+        const p=i.id?byId(i.id):null,isMine=!!(i.id&&mine.has(i.id)),pk=INJ_POSK[i.pos]||'';
+        const cnt=p?ownedCountOf(p.id):0;
+        return `<div class="injRow ${isMine?'mine':''}">
+          <span class="who">${shirt(pc||club)}<span class="t"><b title="${esc(i.naam)}">${esc(p?p.naam:i.naam)}</b>
+            <small>${pk?posb(pk):''} ${esc(i.rol)}speler${p?' · €'+p.prijs:' · niet in Superteam'}${isMine?' · <span class="tag">in jouw elftal</span>':''}</small></span></span>
+          <span class="st"><span class="inj ${injKind(i)}" title="${esc(injTitle(i))}">${esc(injLabel(i))}</span></span>
+          <span class="rd"><span title="${esc(i.reden)}">${esc(i.reden)}</span>${i.sinds?`<small>${esc(i.sinds)}</small>`:''}</span>
+          <span class="tr"><span>${esc(i.terugTekst||'onbekend')}</span></span>
+          <span class="own">${p&&tot?fmt1(cnt/tot*100)+'%':'–'}</span>
+        </div>`;}).join('')+'</div>';
+  }).join('');
+}
+document.getElementById('ijq').addEventListener('input',e=>{IJ.q=e.target.value.trim().toLowerCase();renderInj();});
+document.getElementById('ijqClr').onclick=()=>{IJ.q='';const q=document.getElementById('ijq');q.value='';q.focus();renderInj();};
+document.getElementById('ijMine').onclick=e=>{IJ.mine=!IJ.mine;e.currentTarget.setAttribute('aria-pressed',IJ.mine);renderInj();};
+document.getElementById('ijKind').addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');if(!b)return;IJ.kind=b.dataset.k;
+  document.querySelectorAll('#ijKind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderInj();});
+
 async function loadCloudData(){
   try{
     const res=await fetch('data.json',{cache:'no-store'});
@@ -3268,6 +3428,7 @@ async function loadCloudData(){
     if(Array.isArray(d.history))S.history=d.history;
     if(d.updatedAt)S.dataUpdatedAt=d.updatedAt;
     LIVE=d.live||null;
+    setInjuries(d.injuries);
     MINE=Array.isArray(d.mine)?d.mine:mineFromSquads(d.squads);
   }catch(e){ /* lokaal geopend zonder data.json, of geen netwerk: stil negeren */ }
 }

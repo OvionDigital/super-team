@@ -395,6 +395,86 @@ async function computeLive(seasonId, standings, cur, squads) {
   };
 }
 
+/* ---------- blessures en schorsingen ---------- */
+// Homepage van blessuresenschorsingen.nl: alle clubs onder elkaar, met status,
+// reden en verwachte terugkeer. De liveblog toont alleen de wijzigingen per ronde.
+const INJ_URL = 'https://www.blessuresenschorsingen.nl/';
+const INJ_EVERY_MIN = 30; // niet elke 5 minuten een pagina van 1 MB ophalen
+
+const ENT = { nbsp: ' ', quot: '"', apos: "'", lt: '<', gt: '>', amp: '&', mdash: '—', ndash: '–', acute: '´', hellip: '…' };
+const decode = s => s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
+  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+  .replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] ?? m);
+
+function parseInjuries(html) {
+  const text = s => decode(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  const start = html.indexOf('id="club-list"');
+  if (start < 0) throw new Error('Blok club-list niet gevonden op blessuresenschorsingen.nl');
+  const body = html.slice(start);
+  const heads = [...body.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map(m => ({ at: m.index, club: text(m[1]) }));
+  const out = [];
+  const rowRe = /<a\s+href="([^"]+)"\s+class="player-row[^"]*"[^>]*>([\s\S]*?)<\/a>/g;
+  let m;
+  while ((m = rowRe.exec(body))) {
+    const h = heads.filter(x => x.at < m.index).pop();
+    const inner = m[2];
+    const naamM = inner.match(/<strong[^>]*>([\s\S]*?)<\/strong>/);
+    const iconM = inner.match(/<img[^>]*\btitle="([^"]+)"/);
+    if (!h || !naamM) continue;
+    const naam = text(naamM[1]);
+    const t = text(inner);
+    const rest = t.slice(t.indexOf(naam) + naam.length).trim();
+    const r = rest.match(/^(KEE|VER|MID|AAN)\s+(\S+)\s+(.*?)\s+(Ster|Basis|Rotatie|Reserve)speler\s+Terugkeer\s+(.*?)(?:\s+(\d\d\/\d\d\/\d\d|Onbekend))?\s+·\s+(.*)$/);
+    if (!r) { console.error('Blessureregel niet herkend:', h.club, naam, rest); continue; }
+    const d = r[6] && r[6] !== 'Onbekend' ? `20${r[6].slice(6)}-${r[6].slice(3, 5)}-${r[6].slice(0, 2)}` : null;
+    out.push({
+      club: h.club, naam, pos: r[1], type: iconM ? decode(iconM[1]) : 'Blessure', status: r[2], reden: r[3], rol: r[4],
+      terug: d, terugTekst: r[5].replace(/\s*\d\d\/\d\d\/\d\d$/, ''),
+      sinds: r[7].replace(/^afwezig\s*—?\s*/, '').trim() || null,
+      url: 'https://www.blessuresenschorsingen.nl' + m[1]
+    });
+  }
+  return out;
+}
+
+const INJ_POS = { KEE: 'keeper', VER: 'verdediger', MID: 'middenvelder', AAN: 'aanvaller' };
+async function poolRows() {
+  const html = await fs.readFile(POOL_FILE, 'utf-8');
+  const m = html.match(/<script[^>]*id="pooldata"[^>]*>([\s\S]*?)<\/script>/);
+  return m[1].trim().split('\n').slice(1).map(l => {
+    const [club, pos, naam] = l.split(',');
+    return { club, pos, naam, id: club + '|' + naam, ck: clubKey(club), nn: fold(naam) };
+  });
+}
+function matchInjury(rows, inj) {
+  const ck = clubKey(String(inj.club).replace(/\./g, '')), nn = fold(inj.naam), toks = nn.split(' ');
+  const first = toks[0], last = toks[toks.length - 1];
+  const c = rows.filter(r => r.ck === ck);
+  const tail = r => r.nn.split(' ').pop();
+  const one = list => list.length === 1 ? list[0] : (list.find(r => r.pos === INJ_POS[inj.pos]) || null);
+  return c.find(r => r.nn === nn)
+    || one(c.filter(r => tail(r) === last && r.nn[0] === first[0]))
+    || one(c.filter(r => r.nn.startsWith(nn + ' ') || nn.startsWith(r.nn + ' ')))
+    || one(c.filter(r => tail(r) === last))
+    || one(c.filter(r => r.nn[0] === first[0] && last.length >= 5 && distance(tail(r), last) <= 2))
+    || null;
+}
+async function fetchInjuries() {
+  const res = await fetch(INJ_URL, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (compatible; superteam-dashboard; +https://github.com/OvionDigital/super-team)',
+      'Accept': 'text/html', 'Accept-Language': 'nl-NL,nl;q=0.9'
+    }
+  });
+  if (!res.ok) throw new Error(`${res.status} op ${INJ_URL}`);
+  const list = parseInjuries(await res.text());
+  if (list.length < 10) throw new Error(`Maar ${list.length} spelers gevonden, pagina is waarschijnlijk veranderd.`);
+  const rows = await poolRows();
+  const players = list.map(p => { const r = matchInjury(rows, p); return { id: r ? r.id : null, ...p }; });
+  console.log(`Blessures: ${players.length} spelers, ${players.filter(p => p.id).length} gekoppeld aan de spelerslijst.`);
+  return players;
+}
+
 /* ---------- main ---------- */
 async function main() {
   const { NTFY_TOPIC } = process.env;
@@ -465,6 +545,23 @@ async function main() {
     data.live = { ...(data.live || {}), error: 'De voorlopige stand kon niet worden bijgewerkt.' };
   }
 
+  // 3b. Blessures en schorsingen, hooguit elk half uur. Ook dit mag de rest niet raken.
+  let injuriesAt = prevState.injuriesAt || null;
+  const injDue = !injuriesAt || Date.now() - Date.parse(injuriesAt) > INJ_EVERY_MIN * 60e3 || !data.injuries || process.env.FORCE_CRAWL;
+  if (injDue) {
+    try {
+      const players = await fetchInjuries();
+      const prev = data.injuries || {};
+      if (JSON.stringify(prev.players) !== JSON.stringify(players) || prev.error) {
+        data.injuries = { updatedAt: new Date().toISOString(), source: INJ_URL, players };
+      }
+      injuriesAt = new Date().toISOString();
+    } catch (err) {
+      console.error('Blessures ophalen mislukt:', err);
+      if (data.injuries && !data.injuries.error) data.injuries = { ...data.injuries, error: 'Blessures konden niet worden bijgewerkt.' };
+    }
+  }
+
   if (JSON.stringify(data) !== before) {
     data.updatedAt = new Date().toISOString();
     await fs.writeFile(DATA_FILE, JSON.stringify(data, null, 2));
@@ -484,7 +581,8 @@ async function main() {
     console.log('Melding verstuurd.');
   }
 
-  await fs.writeFile(STATE_FILE, JSON.stringify({ signature, checkedAt: new Date().toISOString() }, null, 2));
+  await fs.writeFile(STATE_FILE, JSON.stringify({ signature, checkedAt: new Date().toISOString(), injuriesAt }, null, 2));
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+if (require.main === module) main().catch(err => { console.error(err); process.exit(1); });
+module.exports = { parseInjuries, matchInjury, poolRows, decode };
