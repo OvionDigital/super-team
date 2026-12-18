@@ -6246,7 +6246,7 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-14T09:13:48.558Z",
+  "updatedAt": "2026-12-18T09:58:27.075Z",
   "squads": {
     "teams": [
       {
@@ -14524,9 +14524,9 @@
     }
   },
   "live": {
-    "updatedAt": "2026-12-14T09:13:48.557Z",
+    "updatedAt": "2026-12-18T09:58:25.535Z",
     "ronde": 11,
-    "counted": 1,
+    "counted": 0,
     "incomplete": 0,
     "matches": [
       {
