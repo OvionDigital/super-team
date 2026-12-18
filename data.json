@@ -6246,7 +6246,7 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-18T09:58:27.075Z",
+  "updatedAt": "2026-12-18T15:29:17.817Z",
   "squads": {
     "teams": [
       {
@@ -17611,7 +17611,7 @@
     }
   ],
   "injuries": {
-    "updatedAt": "2026-12-18T09:55:00.000Z",
+    "updatedAt": "2026-12-18T15:29:17.816Z",
     "source": "https://www.blessuresenschorsingen.nl/",
     "players": [
       {
@@ -17625,7 +17625,7 @@
         "rol": "Rotatie",
         "terug": "2027-01-10",
         "terugTekst": "10 jan. 2027",
-        "sinds": "al 14 dagen",
+        "sinds": "al 15 dagen",
         "url": "https://www.blessuresenschorsingen.nl/donat-barany-4104"
       },
       {
@@ -17639,7 +17639,7 @@
         "rol": "Reserve",
         "terug": null,
         "terugTekst": "Onbekend",
-        "sinds": "al 91 dagen",
+        "sinds": "al 92 dagen",
         "url": "https://www.blessuresenschorsingen.nl/luka-reischl-4035"
       },
       {
@@ -17681,7 +17681,7 @@
         "rol": "Basis",
         "terug": "2027-08-01",
         "terugTekst": "1 aug. 2027",
-        "sinds": "al 87 dagen",
+        "sinds": "al 88 dagen",
         "url": "https://www.blessuresenschorsingen.nl/kasper-dolberg-1687"
       },
       {
@@ -17723,7 +17723,7 @@
         "rol": "Rotatie",
         "terug": "2026-12-20",
         "terugTekst": "20 dec. 2026",
-        "sinds": "al 2 dagen",
+        "sinds": "al 3 dagen",
         "url": "https://www.blessuresenschorsingen.nl/oliver-edvardsen-3735"
       },
       {
@@ -17829,13 +17829,13 @@
         "club": "AZ",
         "naam": "Weslley Patati",
         "pos": "AAN",
-        "type": "Twijfelgeval",
-        "status": "50%",
+        "type": "Fit",
+        "status": "100%",
         "reden": "blessure",
         "rol": "Rotatie",
         "terug": "2026-12-19",
         "terugTekst": "19 dec. 2026",
-        "sinds": "al 43 dagen",
+        "sinds": "afwezig 43 dagen",
         "url": "https://www.blessuresenschorsingen.nl/weslley-patati-3893"
       },
       {
@@ -17919,7 +17919,7 @@
         "rol": "Reserve",
         "terug": null,
         "terugTekst": "Onbekend",
-        "sinds": "al 445 dagen",
+        "sinds": "al 446 dagen",
         "url": "https://www.blessuresenschorsingen.nl/malcolm-jeng-3904"
       },
       {
@@ -17933,22 +17933,8 @@
         "rol": "Basis",
         "terug": null,
         "terugTekst": "Onbekend",
-        "sinds": "al 14 dagen",
+        "sinds": "al 15 dagen",
         "url": "https://www.blessuresenschorsingen.nl/david-van-der-werff-3705"
-      },
-      {
-        "id": "Groningen|Nikolas Brandis",
-        "club": "FC Groningen",
-        "naam": "Nikolas Brandis",
-        "pos": "VER",
-        "type": "Twijfelgeval",
-        "status": "50%",
-        "reden": "ziek",
-        "rol": "Reserve",
-        "terug": "2026-12-20",
-        "terugTekst": "20 dec. 2026",
-        "sinds": "al 7 dagen",
-        "url": "https://www.blessuresenschorsingen.nl/nikolas-brandis-4116"
       },
       {
         "id": null,
@@ -17961,8 +17947,22 @@
         "rol": "Reserve",
         "terug": "2026-12-20",
         "terugTekst": "20 dec. 2026",
-        "sinds": "al 10 dagen",
+        "sinds": "al 11 dagen",
         "url": "https://www.blessuresenschorsingen.nl/jesper-mosselaar-4148"
+      },
+      {
+        "id": "Groningen|Etienne Vaessen",
+        "club": "FC Groningen",
+        "naam": "Etienne Vaessen",
+        "pos": "KEE",
+        "type": "Twijfelgeval",
+        "status": "50%",
+        "reden": "niet fit",
+        "rol": "Basis",
+        "terug": "2026-12-20",
+        "terugTekst": "20 dec. 2026",
+        "sinds": "al 6 dagen",
+        "url": "https://www.blessuresenschorsingen.nl/etienne-vaessen-2276"
       },
       {
         "id": "FC Twente|Max Bruns",
@@ -17989,7 +17989,7 @@
         "rol": "Ster",
         "terug": "2027-01-08",
         "terugTekst": "8 jan. 2027",
-        "sinds": "al 10 dagen",
+        "sinds": "al 11 dagen",
         "url": "https://www.blessuresenschorsingen.nl/wout-weghorst-1206"
       },
       {
@@ -18003,7 +18003,7 @@
         "rol": "Basis",
         "terug": "2027-01-08",
         "terugTekst": "8 jan. 2027",
-        "sinds": "al 10 dagen",
+        "sinds": "al 11 dagen",
         "url": "https://www.blessuresenschorsingen.nl/aske-adelgaard-3656"
       },
       {
@@ -18017,7 +18017,7 @@
         "rol": "Basis",
         "terug": "2027-01-08",
         "terugTekst": "8 jan. 2027",
-        "sinds": "al 12 dagen",
+        "sinds": "al 13 dagen",
         "url": "https://www.blessuresenschorsingen.nl/bart-van-rooij-3663"
       },
       {
@@ -18031,7 +18031,7 @@
         "rol": "Basis",
         "terug": "2027-01-08",
         "terugTekst": "8 jan. 2027",
-        "sinds": "al 70 dagen",
+        "sinds": "al 71 dagen",
         "url": "https://www.blessuresenschorsingen.nl/lars-unnerstall-1848"
       },
       {
@@ -18045,7 +18045,7 @@
         "rol": "Rotatie",
         "terug": "2027-01-08",
         "terugTekst": "8 jan. 2027",
-        "sinds": "al 26 dagen",
+        "sinds": "al 27 dagen",
         "url": "https://www.blessuresenschorsingen.nl/thomas-van-den-belt-2626"
       },
       {
@@ -18105,6 +18105,20 @@
         "url": "https://www.blessuresenschorsingen.nl/miliano-jonathans-2908"
       },
       {
+        "id": "FC Utrecht|Per Kloosterboer",
+        "club": "FC Utrecht",
+        "naam": "Per Kloosterboer",
+        "pos": "VER",
+        "type": "Blessure",
+        "status": "OUT",
+        "reden": "lichte klachten",
+        "rol": "Basis",
+        "terug": "2027-01-09",
+        "terugTekst": "9 jan. 2027",
+        "sinds": "al 7 dagen",
+        "url": "https://www.blessuresenschorsingen.nl/per-kloosterboer-3997"
+      },
+      {
         "id": "FC Utrecht|Noah Ohio",
         "club": "FC Utrecht",
         "naam": "Noah Ohio",
@@ -18119,20 +18133,6 @@
         "url": "https://www.blessuresenschorsingen.nl/noah-ohio-3588"
       },
       {
-        "id": "FC Utrecht|Per Kloosterboer",
-        "club": "FC Utrecht",
-        "naam": "Per Kloosterboer",
-        "pos": "VER",
-        "type": "Twijfelgeval",
-        "status": "25%",
-        "reden": "lichte klachten",
-        "rol": "Basis",
-        "terug": "2026-12-19",
-        "terugTekst": "19 dec. 2026",
-        "sinds": "al 6 dagen",
-        "url": "https://www.blessuresenschorsingen.nl/per-kloosterboer-3997"
-      },
-      {
         "id": "Feyenoord|Jeremiah St. Juste",
         "club": "Feyenoord",
         "naam": "Jeremiah St. Juste",
@@ -18143,7 +18143,7 @@
         "rol": "Basis",
         "terug": "2027-01-10",
         "terugTekst": "10 jan. 2027",
-        "sinds": "al 49 dagen",
+        "sinds": "al 50 dagen",
         "url": "https://www.blessuresenschorsingen.nl/jeremiah-st-juste-1319"
       },
       {
@@ -18157,7 +18157,7 @@
         "rol": "Basis",
         "terug": "2027-01-10",
         "terugTekst": "10 jan. 2027",
-        "sinds": "al 164 dagen",
+        "sinds": "al 165 dagen",
         "url": "https://www.blessuresenschorsingen.nl/jordan-bos-3847"
       },
       {
@@ -18217,20 +18217,6 @@
         "url": "https://www.blessuresenschorsingen.nl/goncalo-borges-3845"
       },
       {
-        "id": "Feyenoord|Anis Hadj Moussa",
-        "club": "Feyenoord",
-        "naam": "Anis Hadj Moussa",
-        "pos": "AAN",
-        "type": "Twijfelgeval",
-        "status": "50%",
-        "reden": "niet fit",
-        "rol": "Basis",
-        "terug": "2027-12-20",
-        "terugTekst": "20 dec. 2027",
-        "sinds": "al 2 dagen",
-        "url": "https://www.blessuresenschorsingen.nl/anis-hadj-moussa-3475"
-      },
-      {
         "id": "Feyenoord|Luciano Valente",
         "club": "Feyenoord",
         "naam": "Luciano Valente",
@@ -18243,6 +18229,20 @@
         "terugTekst": "20 okt. 2026",
         "sinds": "al 2 dagen",
         "url": "https://www.blessuresenschorsingen.nl/luciano-valente-3035"
+      },
+      {
+        "id": "Feyenoord|Anis Hadj Moussa",
+        "club": "Feyenoord",
+        "naam": "Anis Hadj Moussa",
+        "pos": "AAN",
+        "type": "Niet beschikbaar",
+        "status": "100%",
+        "reden": "ontbreekt in selectie",
+        "rol": "Basis",
+        "terug": "2027-12-20",
+        "terugTekst": "20 dec. 2027",
+        "sinds": null,
+        "url": "https://www.blessuresenschorsingen.nl/anis-hadj-moussa-3475"
       },
       {
         "id": "Fortuna|Shiloh 't Zand",
@@ -18259,6 +18259,20 @@
         "url": "https://www.blessuresenschorsingen.nl/shilow-t-zand-3741"
       },
       {
+        "id": "Fortuna|Rodrigo Guth",
+        "club": "Fortuna Sittard",
+        "naam": "Rodrigo Guth",
+        "pos": "VER",
+        "type": "Blessure",
+        "status": "OUT",
+        "reden": "niet fit",
+        "rol": "Basis",
+        "terug": "2027-01-08",
+        "terugTekst": "8 jan. 2027",
+        "sinds": "al 1 dag",
+        "url": "https://www.blessuresenschorsingen.nl/rodrigo-guth-2801"
+      },
+      {
         "id": "Fortuna|Justin Hubner",
         "club": "Fortuna Sittard",
         "naam": "Justin Hubner",
@@ -18273,6 +18287,20 @@
         "url": "https://www.blessuresenschorsingen.nl/justin-hubner-3851"
       },
       {
+        "id": "Fortuna|Lequincio Zeefuik",
+        "club": "Fortuna Sittard",
+        "naam": "Lequincio Zeefuik",
+        "pos": "AAN",
+        "type": "Blessure",
+        "status": "OUT",
+        "reden": "hamstringblessure",
+        "rol": "Basis",
+        "terug": "2027-01-08",
+        "terugTekst": "8 jan. 2027",
+        "sinds": "al 48 dagen",
+        "url": "https://www.blessuresenschorsingen.nl/lequincio-zeefuik-3469"
+      },
+      {
         "id": "Fortuna|Ole Romeny",
         "club": "Fortuna Sittard",
         "naam": "Ole Romeny",
@@ -18283,7 +18311,7 @@
         "rol": "Basis",
         "terug": "2027-01-08",
         "terugTekst": "8 jan. 2027",
-        "sinds": "al 48 dagen",
+        "sinds": "al 49 dagen",
         "url": "https://www.blessuresenschorsingen.nl/ole-romeny-2630"
       },
       {
@@ -18325,7 +18353,7 @@
         "rol": "Basis",
         "terug": "2027-08-01",
         "terugTekst": "1 aug. 2027",
-        "sinds": "al 12 dagen",
+        "sinds": "al 13 dagen",
         "url": "https://www.blessuresenschorsingen.nl/melle-meulensteen-2290"
       },
       {
@@ -18339,7 +18367,7 @@
         "rol": "Reserve",
         "terug": null,
         "terugTekst": "Onbekend",
-        "sinds": "al 554 dagen",
+        "sinds": "al 555 dagen",
         "url": "https://www.blessuresenschorsingen.nl/pim-saathof-3086"
       },
       {
@@ -18353,7 +18381,7 @@
         "rol": "Basis",
         "terug": "2026-12-20",
         "terugTekst": "20 dec. 2026",
-        "sinds": "al 28 dagen",
+        "sinds": "al 29 dagen",
         "url": "https://www.blessuresenschorsingen.nl/dean-james-2979"
       },
       {
@@ -18367,7 +18395,7 @@
         "rol": "Rotatie",
         "terug": "2026-12-20",
         "terugTekst": "20 dec. 2026",
-        "sinds": "al 26 dagen",
+        "sinds": "al 27 dagen",
         "url": "https://www.blessuresenschorsingen.nl/richonell-margaret-2224"
       },
       {
@@ -18376,12 +18404,12 @@
         "naam": "Nick Marsman",
         "pos": "KEE",
         "type": "Twijfelgeval",
-        "status": "25%",
+        "status": "50%",
         "reden": "knieklachten",
         "rol": "Reserve",
         "terug": "2026-12-20",
         "terugTekst": "20 dec. 2026",
-        "sinds": "al 74 dagen",
+        "sinds": "al 75 dagen",
         "url": "https://www.blessuresenschorsingen.nl/nick-marsman-908"
       },
       {
@@ -18390,7 +18418,7 @@
         "naam": "Stefán Ingi Sigurdarson",
         "pos": "AAN",
         "type": "Twijfelgeval",
-        "status": "25%",
+        "status": "50%",
         "reden": "niet wedstrijdfit",
         "rol": "Basis",
         "terug": "2026-12-20",
@@ -18423,7 +18451,7 @@
         "rol": "Basis",
         "terug": "2027-01-10",
         "terugTekst": "10 jan. 2027",
-        "sinds": "al 28 dagen",
+        "sinds": "al 29 dagen",
         "url": "https://www.blessuresenschorsingen.nl/philippe-sandler-1636"
       },
       {
@@ -18493,7 +18521,7 @@
         "rol": "Basis",
         "terug": "2026-12-20",
         "terugTekst": "20 dec. 2026",
-        "sinds": "al 5 dagen",
+        "sinds": "al 6 dagen",
         "url": "https://www.blessuresenschorsingen.nl/bryan-linssen-404"
       },
       {
@@ -18507,7 +18535,7 @@
         "rol": "Ster",
         "terug": "2026-12-20",
         "terugTekst": "20 dec. 2026",
-        "sinds": "al 5 dagen",
+        "sinds": "al 6 dagen",
         "url": "https://www.blessuresenschorsingen.nl/dusan-tadic-2039"
       },
       {
@@ -18521,7 +18549,7 @@
         "rol": "Rotatie",
         "terug": null,
         "terugTekst": "Onbekend",
-        "sinds": "al 7 dagen",
+        "sinds": "al 8 dagen",
         "url": "https://www.blessuresenschorsingen.nl/nick-fichtinger-3352"
       },
       {
@@ -18535,7 +18563,7 @@
         "rol": "Basis",
         "terug": null,
         "terugTekst": "Onbekend",
-        "sinds": "al 106 dagen",
+        "sinds": "al 107 dagen",
         "url": "https://www.blessuresenschorsingen.nl/filip-krastev-2835"
       },
       {
@@ -18567,6 +18595,20 @@
         "url": "https://www.blessuresenschorsingen.nl/ryan-thomas-1082"
       },
       {
+        "id": "PSV|Yarek Gasiorowski",
+        "club": "PSV",
+        "naam": "Yarek Gasiorowski",
+        "pos": "VER",
+        "type": "Blessure",
+        "status": "OUT",
+        "reden": "blessure",
+        "rol": "Rotatie",
+        "terug": "2027-01-10",
+        "terugTekst": "10 jan. 2027",
+        "sinds": "al 2 dagen",
+        "url": "https://www.blessuresenschorsingen.nl/yarek-gasiorowski-3832"
+      },
+      {
         "id": "PSV|Ivan Perisic",
         "club": "PSV",
         "naam": "Ivan Perisic",
@@ -18577,7 +18619,7 @@
         "rol": "Basis",
         "terug": "2027-01-10",
         "terugTekst": "10 jan. 2027",
-        "sinds": "al 7 dagen",
+        "sinds": "al 8 dagen",
         "url": "https://www.blessuresenschorsingen.nl/ivan-perisic-3688"
       },
       {
@@ -18593,20 +18635,6 @@
         "terugTekst": "10 jan. 2027",
         "sinds": "al 27 dagen",
         "url": "https://www.blessuresenschorsingen.nl/mauro-junior-1967"
-      },
-      {
-        "id": "PSV|Alassane Plea",
-        "club": "PSV",
-        "naam": "Alassane Pléa",
-        "pos": "AAN",
-        "type": "Blessure",
-        "status": "OUT",
-        "reden": "blessure",
-        "rol": "Rotatie",
-        "terug": "2027-01-10",
-        "terugTekst": "10 jan. 2027",
-        "sinds": "al 126 dagen",
-        "url": "https://www.blessuresenschorsingen.nl/alassane-plea-3837"
       },
       {
         "id": "PSV|Sven Mijnans",
@@ -18637,13 +18665,27 @@
         "url": "https://www.blessuresenschorsingen.nl/sami-ouaissa-3562"
       },
       {
+        "id": "PSV|Alassane Plea",
+        "club": "PSV",
+        "naam": "Alassane Pléa",
+        "pos": "AAN",
+        "type": "Blessure",
+        "status": "OUT",
+        "reden": "blessure",
+        "rol": "Rotatie",
+        "terug": "2027-01-30",
+        "terugTekst": "30 jan. 2027",
+        "sinds": "al 127 dagen",
+        "url": "https://www.blessuresenschorsingen.nl/alassane-plea-3837"
+      },
+      {
         "id": "PSV|Jerdy Schouten",
         "club": "PSV",
         "naam": "Jerdy Schouten",
         "pos": "MID",
         "type": "Blessure",
         "status": "OUT",
-        "reden": "Knieblessure",
+        "reden": "knieblessure",
         "rol": "Basis",
         "terug": "2027-02-13",
         "terugTekst": "13 feb. 2027",
@@ -18663,20 +18705,6 @@
         "terugTekst": "1 jun. 2027",
         "sinds": "al 168 dagen",
         "url": "https://www.blessuresenschorsingen.nl/adamo-nagalo-3685"
-      },
-      {
-        "id": "PSV|Yarek Gasiorowski",
-        "club": "PSV",
-        "naam": "Yarek Gasiorowski",
-        "pos": "VER",
-        "type": "Twijfelgeval",
-        "status": "25%",
-        "reden": "viel uit tijdens wedstrijd",
-        "rol": "Rotatie",
-        "terug": "2026-12-20",
-        "terugTekst": "20 dec. 2026",
-        "sinds": "al 2 dagen",
-        "url": "https://www.blessuresenschorsingen.nl/yarek-gasiorowski-3832"
       },
       {
         "id": "Cambuur|Ismael Baouf",
@@ -18703,7 +18731,7 @@
         "rol": "Reserve",
         "terug": "2027-03-06",
         "terugTekst": "6 mrt. 2027",
-        "sinds": "al 56 dagen",
+        "sinds": "al 57 dagen",
         "url": "https://www.blessuresenschorsingen.nl/jasper-meijster-4039"
       },
       {
@@ -18717,8 +18745,36 @@
         "rol": "Basis",
         "terug": "2027-08-01",
         "terugTekst": "1 aug. 2027",
-        "sinds": "al 68 dagen",
+        "sinds": "al 69 dagen",
         "url": "https://www.blessuresenschorsingen.nl/jamal-amofa-4043"
+      },
+      {
+        "id": "Cambuur|Jorn Berkhout",
+        "club": "SC Cambuur",
+        "naam": "Jorn Berkhout",
+        "pos": "VER",
+        "type": "Blessure",
+        "status": "OUT",
+        "reden": "niet fit",
+        "rol": "Rotatie",
+        "terug": null,
+        "terugTekst": "Onbekend",
+        "sinds": "al 5 dagen",
+        "url": "https://www.blessuresenschorsingen.nl/jorn-berkhout-4044"
+      },
+      {
+        "id": "Cambuur|Wiebe van der Heide",
+        "club": "SC Cambuur",
+        "naam": "Wiebe van der Heide",
+        "pos": "MID",
+        "type": "Blessure",
+        "status": "OUT",
+        "reden": "blessure",
+        "rol": "Reserve",
+        "terug": null,
+        "terugTekst": "Onbekend",
+        "sinds": "al 1 dag",
+        "url": "https://www.blessuresenschorsingen.nl/wiebe-van-der-heide-4134"
       },
       {
         "id": "Cambuur|Skye Vink",
@@ -18731,35 +18787,21 @@
         "rol": "Rotatie",
         "terug": null,
         "terugTekst": "Onbekend",
-        "sinds": "al 28 dagen",
+        "sinds": "al 29 dagen",
         "url": "https://www.blessuresenschorsingen.nl/skye-vink-4089"
-      },
-      {
-        "id": "Cambuur|Jorn Berkhout",
-        "club": "SC Cambuur",
-        "naam": "Jorn Berkhout",
-        "pos": "VER",
-        "type": "Twijfelgeval",
-        "status": "25%",
-        "reden": "niet fit",
-        "rol": "Rotatie",
-        "terug": "2026-12-20",
-        "terugTekst": "20 dec. 2026",
-        "sinds": "al 5 dagen",
-        "url": "https://www.blessuresenschorsingen.nl/jorn-berkhout-4044"
       },
       {
         "id": "Cambuur|Ilyes Hamache",
         "club": "SC Cambuur",
         "naam": "Ilyes Hamache",
         "pos": "AAN",
-        "type": "Twijfelgeval",
-        "status": "50%",
+        "type": "Fit",
+        "status": "100%",
         "reden": "niet fit",
         "rol": "Basis",
         "terug": "2026-12-20",
         "terugTekst": "20 dec. 2026",
-        "sinds": "al 7 dagen",
+        "sinds": "afwezig 8 dagen",
         "url": "https://www.blessuresenschorsingen.nl/ilyes-hamache-4095"
       },
       {
@@ -18767,13 +18809,13 @@
         "club": "SC Cambuur",
         "naam": "Nicky Souren",
         "pos": "MID",
-        "type": "Twijfelgeval",
-        "status": "50%",
+        "type": "Fit",
+        "status": "100%",
         "reden": "ziek",
         "rol": "Basis",
         "terug": "2026-12-20",
         "terugTekst": "20 dec. 2026",
-        "sinds": "al 7 dagen",
+        "sinds": "afwezig 8 dagen",
         "url": "https://www.blessuresenschorsingen.nl/nicky-souren-4048"
       },
       {
@@ -18795,13 +18837,13 @@
         "club": "sc Heerenveen",
         "naam": "Maas Willemsen",
         "pos": "VER",
-        "type": "Twijfelgeval",
-        "status": "75%",
+        "type": "Fit",
+        "status": "100%",
         "reden": "ziek",
         "rol": "Basis",
         "terug": "2026-12-19",
         "terugTekst": "19 dec. 2026",
-        "sinds": "al 19 dagen",
+        "sinds": "afwezig 20 dagen",
         "url": "https://www.blessuresenschorsingen.nl/maas-willemsen-3812"
       },
       {
@@ -18871,7 +18913,7 @@
         "rol": "Rotatie",
         "terug": "2026-12-18",
         "terugTekst": "18 dec. 2026",
-        "sinds": "al 15 dagen",
+        "sinds": "al 16 dagen",
         "url": "https://www.blessuresenschorsingen.nl/emirhan-demircan-3819"
       },
       {
@@ -18899,8 +18941,50 @@
         "rol": "Basis",
         "terug": "2026-12-18",
         "terugTekst": "18 dec. 2026",
-        "sinds": "al 5 dagen",
+        "sinds": "al 6 dagen",
         "url": "https://www.blessuresenschorsingen.nl/sem-valk-3014"
+      },
+      {
+        "id": "Willem II|Uriel van Aalst",
+        "club": "Willem II",
+        "naam": "Uriël van Aalst",
+        "pos": "MID",
+        "type": "Blessure",
+        "status": "OUT",
+        "reden": "schouderblessure",
+        "rol": "Basis",
+        "terug": "2027-01-09",
+        "terugTekst": "9 jan. 2027",
+        "sinds": "al 27 dagen",
+        "url": "https://www.blessuresenschorsingen.nl/uriel-van-aalst-3706"
+      },
+      {
+        "id": "Willem II|Thomas Didillon-Hodl",
+        "club": "Willem II",
+        "naam": "Thomas Didillon",
+        "pos": "KEE",
+        "type": "Blessure",
+        "status": "OUT",
+        "reden": "niet fit",
+        "rol": "Basis",
+        "terug": "2027-01-09",
+        "terugTekst": "9 jan. 2027",
+        "sinds": "al 49 dagen",
+        "url": "https://www.blessuresenschorsingen.nl/thomas-didillon-3575"
+      },
+      {
+        "id": "Willem II|Maxime Delanghe",
+        "club": "Willem II",
+        "naam": "Maxime Delanghe",
+        "pos": "KEE",
+        "type": "Blessure",
+        "status": "OUT",
+        "reden": "blessure",
+        "rol": "Basis",
+        "terug": "2027-01-09",
+        "terugTekst": "9 jan. 2027",
+        "sinds": "al 17 dagen",
+        "url": "https://www.blessuresenschorsingen.nl/maxime-delanghe-4183"
       },
       {
         "id": "Willem II|Justin Hoogma",
@@ -18927,7 +19011,7 @@
         "rol": "Reserve",
         "terug": null,
         "terugTekst": "Onbekend",
-        "sinds": "al 431 dagen",
+        "sinds": "al 432 dagen",
         "url": "https://www.blessuresenschorsingen.nl/amine-lachkar-3506"
       },
       {
@@ -18943,48 +19027,6 @@
         "terugTekst": "Onbekend",
         "sinds": "al 21 dagen",
         "url": "https://www.blessuresenschorsingen.nl/finn-stam-3484"
-      },
-      {
-        "id": "Willem II|Uriel van Aalst",
-        "club": "Willem II",
-        "naam": "Uriël van Aalst",
-        "pos": "MID",
-        "type": "Twijfelgeval",
-        "status": "25%",
-        "reden": "schouderblessure",
-        "rol": "Basis",
-        "terug": "2026-12-18",
-        "terugTekst": "18 dec. 2026",
-        "sinds": "al 26 dagen",
-        "url": "https://www.blessuresenschorsingen.nl/uriel-van-aalst-3706"
-      },
-      {
-        "id": "Willem II|Maxime Delanghe",
-        "club": "Willem II",
-        "naam": "Maxime Delanghe",
-        "pos": "KEE",
-        "type": "Twijfelgeval",
-        "status": "25%",
-        "reden": "blessure",
-        "rol": "Basis",
-        "terug": "2026-12-18",
-        "terugTekst": "18 dec. 2026",
-        "sinds": "al 17 dagen",
-        "url": "https://www.blessuresenschorsingen.nl/maxime-delanghe-4183"
-      },
-      {
-        "id": "Willem II|Thomas Didillon-Hodl",
-        "club": "Willem II",
-        "naam": "Thomas Didillon",
-        "pos": "KEE",
-        "type": "Twijfelgeval",
-        "status": "25%",
-        "reden": "niet fit",
-        "rol": "Basis",
-        "terug": "2026-12-18",
-        "terugTekst": "18 dec. 2026",
-        "sinds": "al 48 dagen",
-        "url": "https://www.blessuresenschorsingen.nl/thomas-didillon-3575"
       }
     ]
   }
