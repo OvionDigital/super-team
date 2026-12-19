@@ -608,6 +608,7 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
   .segs button{padding:5px 13px;font-size:14px;color:var(--muted);font-stretch:94%}
   .segs button+button{border-left:1px solid var(--line)}
   .segs button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+  .segs[hidden]{display:none}
 
   .dList{display:flex;flex-direction:column}
   .dRow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 0;
@@ -1317,6 +1318,8 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
     </section>
     <section class="dwidget lvMain">
       <div class="dHead"><h3>Klassement</h3><span class="dMeta" id="lvCount"></span></div>
+      <div class="segs" id="lvMode" role="group" aria-label="Sorteren op">
+        <button type="button" data-m="tot" aria-pressed="true">Totaal</button><button type="button" data-m="rnd" aria-pressed="false">Deze ronde</button></div>
       <div class="lvTools"><input id="lvSearch" type="search" placeholder="Zoek een teamnummer" aria-label="Zoek een teamnummer" inputmode="numeric">
         <button class="btn" id="lvJump">Naar mijn plek</button></div>
       <div id="lvTable"></div>
@@ -3329,10 +3332,30 @@ function renderLive(){
       <div class="tm"><span>${esc(m.a)}</span><b>${sc(m.as)}</b></div>${lvChip(m)}</div>`;}).join('')||'<div class="dEmpty">Nog geen wedstrijden.</div>';
   renderLiveTable();
 }
+let LV_MODE='tot';
+try{if(localStorage.getItem('lvMode')==='rnd')LV_MODE='rnd';}catch(e){}
 function renderLiveTable(){
   if(!LIVE||!LIVE.rows)return;
+  const hasRnd=LIVE.rows.some(r=>r.rp!=null);
+  const mode=hasRnd?LV_MODE:'tot';
+  const mb=document.getElementById('lvMode');
+  mb.hidden=!hasRnd;
+  mb.querySelectorAll('button').forEach(b=>{
+    b.setAttribute('aria-pressed',b.dataset.m===mode);
+    if(b.dataset.m==='rnd')b.textContent=`Ronde ${LIVE.ronde}`;
+  });
   const q=document.getElementById('lvSearch').value.trim().toLowerCase();
-  const rows=q?LIVE.rows.filter(r=>r.n.toLowerCase().includes(q)||String(r.id).includes(q)):LIVE.rows;
+  let rows=q?LIVE.rows.filter(r=>r.n.toLowerCase().includes(q)||String(r.id).includes(q)):LIVE.rows;
+  if(mode==='rnd'){
+    rows=[...rows].sort((a,b)=>a.rr-b.rr||a.r-b.r);
+    document.getElementById('lvTable').innerHTML=
+      `<div class="lvRow lvH"><span class="n">#</span><span></span><span>Team</span><span class="n off">Totaal</span><span class="n pl"></span><span class="n">Ronde</span></div>`+
+      (rows.map(r=>`<div class="lvRow${LIVE_MINE.includes(r.id)?' me':''}" data-id="${r.id}">
+        <span class="n rk">${r.rr}</span><span></span>
+        <span class="nm">${esc(r.n)}${LIVE_MINE.includes(r.id)?`<small>#${r.id}</small>`:''}<span class="sm">Totaal #${r.r}, ${r.l} pt</span></span>
+        <span class="n off">${r.l}</span><span class="n pl"></span><span class="n tot">${r.rp}</span></div>`).join('')||'<div class="dEmpty">Geen team gevonden.</div>');
+    return;
+  }
   document.getElementById('lvTable').innerHTML=
     `<div class="lvRow lvH"><span class="n">#</span><span></span><span>Team</span><span class="n off">Officieel</span><span class="n pl">Erbij</span><span class="n">Punten</span></div>`+
     (rows.map(r=>{const add=r.l-r.o;return `<div class="lvRow${LIVE_MINE.includes(r.id)?' me':''}" data-id="${r.id}">
@@ -3341,6 +3364,11 @@ function renderLiveTable(){
       <span class="n off">${r.o}</span><span class="n pl">${add?'+'+add:''}</span><span class="n tot">${r.l}</span></div>`;}).join('')||'<div class="dEmpty">Geen team gevonden.</div>');
 }
 document.getElementById('lvSearch').addEventListener('input',renderLiveTable);
+document.getElementById('lvMode').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-m]');if(!b)return;
+  LV_MODE=b.dataset.m;try{localStorage.setItem('lvMode',LV_MODE);}catch(err){}
+  renderLiveTable();
+});
 document.getElementById('lvJump').onclick=()=>{
   const s=document.getElementById('lvSearch');if(s.value){s.value='';renderLiveTable();}
   const el=document.querySelector('#lvTable .lvRow.me');
