@@ -397,6 +397,17 @@ async function computeLive(seasonId, standings, cur, squads) {
 
   const started = rounds.filter(r => r.matches.some(m => m.official || (m.ev && m.ev.state !== 'pre')));
   const shown = started[started.length - 1] || rounds[0];
+
+  // Punten en rang binnen de getoonde ronde: totaal min de stand na de vorige ronde.
+  let base = new Map();
+  if (shown.seq > cur.first) {
+    const prev = await standingsFor(shown.seq - 1);
+    base = new Map((prev.models || []).map(m => [m.lineupId, m.score || 0]));
+  }
+  result.forEach(r => { r.rp = r.l - (base.get(r.id) || 0); });
+  const byRound = [...result].sort((a, b) => b.rp - a.rp);
+  rank = 0; last = null;
+  byRound.forEach((r, i) => { if (r.rp !== last) { rank = i + 1; last = r.rp; } r.rr = rank; });
   const status = m => m.official ? 'official' : !m.ev || m.ev.state === 'pre' ? 'pre' : m.ev.state === 'in' ? 'live' : 'done';
   return {
     ronde: shown.seq - cur.first + 1,

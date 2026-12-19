@@ -648,6 +648,7 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
   .lvSide{grid-column:span 4}
   .lvMain{grid-column:span 8}
   .lvMe{margin-bottom:12px}
+  .lvRnd{color:var(--ink)}
   .lvBanner{margin:0;font-size:14px;color:var(--muted);font-stretch:94%}
   .lvBanner.err{color:var(--out)}
   .lvMatch{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:3px 10px;padding:9px 0;border-top:1px solid var(--line2)}
@@ -3314,6 +3315,7 @@ function renderLive(){
   me.innerHTML=LIVE_MINE.map(id=>L.rows.find(r=>r.id===id)).filter(Boolean).map(r=>
     `<div class="hTeam"><span class="tn">${esc(r.n)}</span><span class="rk">#${r.r}</span>
      <div class="ln"><span><b>${r.l}</b> punten</span>${lvMove(r)}</div>
+     ${r.rp!=null?`<div class="ln lvRnd"><span>Ronde ${L.ronde}: <b>${r.rp}</b> punten, #${r.rr} van ${L.rows.length}</span></div>`:''}
      <div class="ln"><span>Officieel #${r.or??'-'}, ${r.o} punten</span></div></div>`).join('');
   const parts=[];
   parts.push(L.counted?`${L.counted} ${L.counted===1?'wedstrijd':'wedstrijden'} meegerekend die Superteam nog niet heeft verwerkt.`:'Alle gespeelde wedstrijden zijn officieel verwerkt, dit is de echte stand.');
