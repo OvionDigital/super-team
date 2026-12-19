@@ -350,7 +350,8 @@ async function computeLive(seasonId, standings, cur, squads) {
     const c = e.competitions[0], team = side => c.competitors.find(x => x.homeAway === side);
     events.set(`${clubKey(team('home').team.displayName)}|${clubKey(team('away').team.displayName)}`, {
       id: e.id, date: e.date, state: e.status.type.state, detail: e.status.type.shortDetail,
-      hs: Number(team('home').score), as: Number(team('away').score)
+      hs: Number(team('home').score), as: Number(team('away').score),
+      hn: team('home').team.displayName, an: team('away').team.displayName
     });
   }));
 
@@ -362,6 +363,23 @@ async function computeLive(seasonId, standings, cur, squads) {
       return { home, away, official: m.homeScore != null, hs: m.homeScore, as: m.awayScore, ev };
     })
   }));
+
+  // Superteam zet de wedstrijden van een ronde soms pas laat in de API (ronde
+  // nog onzichtbaar, 0 wedstrijden) terwijl de eerste wedstrijd al gespeeld is.
+  // ESPN-wedstrijden die bij geen enkele bekende wedstrijd horen, gaan dan naar
+  // de eerste lege ronde na de laatste ronde met wedstrijden.
+  const used = new Set(rounds.flatMap(r => r.matches).map(m => `${clubKey(m.home)}|${clubKey(m.away)}`));
+  const lastFilled = rounds.reduce((a, r, i) => r.matches.length ? i : a, -1);
+  const empty = rounds[lastFilled + 1];
+  if (empty && !empty.matches.length) {
+    const name = n => Object.values(squads.clubs).find(c => clubKey(c) === clubKey(n)) || n;
+    const after = rounds.flatMap(r => r.matches).reduce((a, m) => m.ev && m.ev.date > a ? m.ev.date : a, '');
+    for (const [key, ev] of events) {
+      if (used.has(key) || ev.date <= after) continue;
+      empty.matches.push({ home: name(ev.hn), away: name(ev.an), official: false, hs: null, as: null, ev });
+    }
+    if (empty.matches.length) console.log(`Ronde ${empty.seq - cur.first + 1} nog leeg bij Superteam, ${empty.matches.length} wedstrijd(en) van ESPN gebruikt.`);
+  }
 
   const open = rounds.flatMap(r => r.matches).filter(m => !m.official && m.ev && m.ev.state !== 'pre');
   const summaries = await pool(open, 3, m => getUrl(`${ESPN}/summary?event=${m.ev.id}`));
@@ -585,4 +603,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(err => { console.error(err); process.exit(1); });
-module.exports = { parseInjuries, matchInjury, poolRows, decode };
+module.exports = { parseInjuries, matchInjury, poolRows, decode, computeLive };
