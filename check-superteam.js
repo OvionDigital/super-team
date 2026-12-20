@@ -511,7 +511,7 @@ async function fetchInjuries() {
 const INJ_BASE = 'https://www.blessuresenschorsingen.nl';
 const BGI_EVERY_H = 24;        // spelerspagina opnieuw ophalen na zoveel uur
 const BGI_INDEX_EVERY_H = 24;  // clubpagina's (wie speelt waar) opnieuw na zoveel uur
-const BGI_INDEX_VERSION = 2;  // ophogen = clubpagina's direct opnieuw lezen
+const BGI_INDEX_VERSION = 3;  // ophogen = clubpagina's direct opnieuw lezen
 const BGI_BATCH = 40;          // spelerspagina's per run
 const BGI_GAP_MS = Number(process.env.BGI_GAP_MS ?? 400);        // pauze tussen verzoeken
 const BGI_CATS = ['Laag risico', 'Licht verhoogd', 'Gemiddeld risico', 'Verhoogd risico', 'Zeer hoog risico'];
@@ -530,21 +530,27 @@ async function getHtml(url) {
   return res.text();
 }
 
-// Clubs van de homepage. Eerst het clubmenu (nav aria-label="clubs"), anders de link om elke h2 in de clublijst.
+// Clubs van de homepage. Eerst het clubmenu (aria-label="clubs"), daarnaast de link om elke h2 in de clublijst.
+// updateBgi houdt daarna alleen clubs over die in de Superteam-lijst voorkomen.
 function parseClubLinks(html) {
   const out = [];
-  const add = (slug, club) => { if (club && slug && !out.some(c => c.slug === slug)) out.push({ club, slug }); };
-  const nav = html.match(/<nav[^>]*aria-label="clubs"[^>]*>([\s\S]*?)<\/nav>/i);
-  if (nav) for (const m of nav[1].matchAll(/<a\s[^>]*href="(?:https?:\/\/www\.blessuresenschorsingen\.nl)?\/([a-z0-9-]+)"[^>]*>([\s\S]*?)<\/a>/g)) add(m[1], htmlText(m[2]));
-  if (out.length >= 15) return out;
+  const add = (slug, club) => { if (club && slug && !/-\d+$/.test(slug) && !out.some(c => c.slug === slug)) out.push({ club, slug }); };
+  const linkRe = /<a\s[^>]*href=["'](?:https?:\/\/www\.blessuresenschorsingen\.nl)?\/([a-z0-9-]+)\/?["'][^>]*>([\s\S]*?)<\/a>/g;
+  const navAt = html.search(/aria-label=["']clubs["']/i);
+  if (navAt >= 0) {
+    const end = html.indexOf('club-list', navAt);
+    for (const m of html.slice(navAt, end > navAt ? end : navAt + 8000).matchAll(linkRe)) add(m[1], htmlText(m[2]));
+  }
   const start = html.indexOf('id="club-list"');
-  if (start < 0) throw new Error('Blok club-list niet gevonden op blessuresenschorsingen.nl');
-  const body = html.slice(start);
-  for (const m of body.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)) {
-    const before = body.slice(Math.max(0, m.index - 300), m.index);
-    const link = [...before.matchAll(/href="(?:https?:\/\/www\.blessuresenschorsingen\.nl)?\/([a-z0-9-]+)"/g)].pop();
-    if (!link || /-\d+$/.test(link[1]) || before.slice(link.index).includes('</a>')) continue;
-    add(link[1], htmlText(m[1]));
+  if (start >= 0) {
+    const body = html.slice(start);
+    let prevEnd = 0;
+    for (const m of body.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)) {
+      const before = body.slice(Math.max(prevEnd, m.index - 1500), m.index);
+      prevEnd = m.index + m[0].length;
+      const links = [...before.matchAll(/href=["'](?:https?:\/\/www\.blessuresenschorsingen\.nl)?\/([a-z0-9-]+)\/?["']/g)].map(x => x[1]).filter(x => !/-\d+$/.test(x));
+      if (links.length) add(links.pop(), htmlText(m[1]));
+    }
   }
   return out;
 }
@@ -602,8 +608,10 @@ async function updateBgi(prevBgi, state) {
 
   if (!index || !indexAt || state.bgiIndexV !== BGI_INDEX_VERSION || now - Date.parse(indexAt) > BGI_INDEX_EVERY_H * H || process.env.FORCE_CRAWL) {
     const rows = await poolRows();
-    const clubs = parseClubLinks(await getHtml(INJ_BASE + '/'));
-    if (clubs.length < 15) throw new Error(`Maar ${clubs.length} clubs gevonden op de homepage.`);
+    const ours = new Set(rows.map(r => r.ck));
+    const found = parseClubLinks(await getHtml(INJ_BASE + '/'));
+    const clubs = found.filter(c => ours.has(clubKey(c.club.replace(/\./g, ''))));
+    if (clubs.length < 15) throw new Error(`Maar ${clubs.length} clubs herkend op de homepage (gevonden: ${found.map(c => c.slug).join(', ') || 'geen'}).`);
     const next = {};
     let unmatched = 0;
     for (const c of clubs) {
