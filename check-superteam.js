@@ -511,6 +511,7 @@ async function fetchInjuries() {
 const INJ_BASE = 'https://www.blessuresenschorsingen.nl';
 const BGI_EVERY_H = 24;        // spelerspagina opnieuw ophalen na zoveel uur
 const BGI_INDEX_EVERY_H = 24;  // clubpagina's (wie speelt waar) opnieuw na zoveel uur
+const BGI_INDEX_VERSION = 2;  // ophogen = clubpagina's direct opnieuw lezen
 const BGI_BATCH = 40;          // spelerspagina's per run
 const BGI_GAP_MS = Number(process.env.BGI_GAP_MS ?? 400);        // pauze tussen verzoeken
 const BGI_CATS = ['Laag risico', 'Licht verhoogd', 'Gemiddeld risico', 'Verhoogd risico', 'Zeer hoog risico'];
@@ -529,21 +530,21 @@ async function getHtml(url) {
   return res.text();
 }
 
-// Clubs van de homepage: de link om de h2 met de clubnaam heen.
+// Clubs van de homepage. Eerst het clubmenu (nav aria-label="clubs"), anders de link om elke h2 in de clublijst.
 function parseClubLinks(html) {
+  const out = [];
+  const add = (slug, club) => { if (club && slug && !out.some(c => c.slug === slug)) out.push({ club, slug }); };
+  const nav = html.match(/<nav[^>]*aria-label="clubs"[^>]*>([\s\S]*?)<\/nav>/i);
+  if (nav) for (const m of nav[1].matchAll(/<a\s[^>]*href="(?:https?:\/\/www\.blessuresenschorsingen\.nl)?\/([a-z0-9-]+)"[^>]*>([\s\S]*?)<\/a>/g)) add(m[1], htmlText(m[2]));
+  if (out.length >= 15) return out;
   const start = html.indexOf('id="club-list"');
   if (start < 0) throw new Error('Blok club-list niet gevonden op blessuresenschorsingen.nl');
   const body = html.slice(start);
-  const out = [];
-  let prevEnd = 0;
   for (const m of body.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)) {
-    const club = htmlText(m[1]);
-    const before = body.slice(Math.max(prevEnd, m.index - 800), m.index);
-    prevEnd = m.index + m[0].length;
-    const links = [...before.matchAll(/href="(?:https?:\/\/www\.blessuresenschorsingen\.nl)?\/([a-z0-9-]+)"/g)]
-      .map(x => x[1]).filter(s => !/-\d+$/.test(s));
-    const slug = links.pop() || club.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    if (club && !out.some(c => c.slug === slug)) out.push({ club, slug });
+    const before = body.slice(Math.max(0, m.index - 300), m.index);
+    const link = [...before.matchAll(/href="(?:https?:\/\/www\.blessuresenschorsingen\.nl)?\/([a-z0-9-]+)"/g)].pop();
+    if (!link || /-\d+$/.test(link[1]) || before.slice(link.index).includes('</a>')) continue;
+    add(link[1], htmlText(m[1]));
   }
   return out;
 }
@@ -599,7 +600,7 @@ async function updateBgi(prevBgi, state) {
   const seen = { ...(state.bgiSeen || {}) };
   let changed = false;
 
-  if (!index || !indexAt || now - Date.parse(indexAt) > BGI_INDEX_EVERY_H * H || process.env.FORCE_CRAWL) {
+  if (!index || !indexAt || state.bgiIndexV !== BGI_INDEX_VERSION || now - Date.parse(indexAt) > BGI_INDEX_EVERY_H * H || process.env.FORCE_CRAWL) {
     const rows = await poolRows();
     const clubs = parseClubLinks(await getHtml(INJ_BASE + '/'));
     if (clubs.length < 15) throw new Error(`Maar ${clubs.length} clubs gevonden op de homepage.`);
@@ -642,7 +643,7 @@ async function updateBgi(prevBgi, state) {
   for (const id of Object.keys(seen)) if (!index[id]) delete seen[id];
   if (due.length) console.log(`BGI: ${ok} van ${due.length} spelerspagina's gelezen, ${Object.keys(players).length} spelers met een BGI.`);
 
-  state.bgiIndex = index; state.bgiIndexAt = indexAt; state.bgiSeen = seen;
+  state.bgiIndex = index; state.bgiIndexAt = indexAt; state.bgiSeen = seen; state.bgiIndexV = BGI_INDEX_VERSION;
   const bgi = { updatedAt: changed || !prevBgi ? new Date().toISOString() : prevBgi.updatedAt, source: INJ_BASE, players };
   return { bgi, changed: changed || !!(prevBgi && prevBgi.error) || !prevBgi };
 }
@@ -735,7 +736,7 @@ async function main() {
   }
 
   // 3c. Blessuregevoeligheidsindex, in porties. Ook dit mag de rest niet raken.
-  const bgiState = { bgiIndex: prevState.bgiIndex, bgiIndexAt: prevState.bgiIndexAt, bgiSeen: prevState.bgiSeen };
+  const bgiState = { bgiIndex: prevState.bgiIndex, bgiIndexAt: prevState.bgiIndexAt, bgiSeen: prevState.bgiSeen, bgiIndexV: prevState.bgiIndexV };
   try {
     const { bgi, changed: bgiChanged } = await updateBgi(data.bgi, bgiState);
     if (bgiChanged) data.bgi = bgi;
