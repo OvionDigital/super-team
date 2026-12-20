@@ -6246,7 +6246,7 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-20T14:29:18.674Z",
+  "updatedAt": "2026-12-20T14:31:04.009Z",
   "squads": {
     "teams": [
       {
@@ -20344,6 +20344,7 @@
         "zone": null,
         "patroon": "Gemengd profiel"
       }
-    }
+    },
+    "error": "De blessuregevoeligheid kon niet worden bijgewerkt."
   }
 }
