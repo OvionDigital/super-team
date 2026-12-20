@@ -514,7 +514,7 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
     --glass:rgba(255,255,255,.66); --glassBorder:rgba(255,255,255,.5); --hoverTint:rgba(23,35,47,.035);
     --bgGrad:radial-gradient(1100px 760px at 8% -12%,rgba(44,85,198,.07),transparent 60%),
       radial-gradient(900px 680px at 108% 0%,rgba(46,125,79,.055),transparent 55%);
-    --cols:36px 116px 122px minmax(150px,1fr) 58px 92px 74px 74px 46px;
+    --cols:36px 116px 122px minmax(150px,1fr) 58px 92px 74px 74px 62px 46px;
     --ocols:46px 116px minmax(160px,1fr) 58px 90px 210px;
   }
   [data-theme="dark"]{
@@ -842,7 +842,8 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
   .xpv.none{color:#9AA9B7;font-weight:400}
 
   .scroll{overflow-x:auto}
-  .phead,.p{display:grid;grid-template-columns:var(--cols);align-items:center;gap:10px;min-width:800px}
+  .phead,.p{display:grid;grid-template-columns:var(--cols);align-items:center;gap:10px;min-width:940px}
+  @media(min-width:901px){#panePool .list{min-width:940px}}
   .phead{padding:0 14px 0 5px;border-bottom:1px solid var(--line)}
   .phead button,.phead span{font-size:14px;color:var(--muted);font-stretch:88%;letter-spacing:.04em;
     text-transform:uppercase;font-weight:600;text-align:left;padding:9px 0;display:flex;align-items:center;gap:5px}
@@ -884,6 +885,20 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
   .inj.doubt{color:var(--maybe);background:var(--maybebg)}
   .inj.susp,.inj.na{color:var(--susp);background:var(--suspbg)}
   small .inj{margin-right:5px;font-size:11px;padding:2px 6px}
+  /* blessuregevoeligheidsindex */
+  .bgi{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;font-size:11px;font-weight:650;line-height:1;padding:3px 6px;
+    border-radius:20px;white-space:nowrap;vertical-align:1px;font-stretch:96%;cursor:help;font-variant-numeric:tabular-nums}
+  .bgi i{font-style:normal;font-weight:500;opacity:.75;font-size:10px;letter-spacing:.04em}
+  .bgi.b0{color:var(--good);background:var(--goodbg)}
+  .bgi.b1{color:var(--muted);background:var(--line2)}
+  .bgi.b2{color:var(--maybe);background:var(--maybebg)}
+  .bgi.b3{color:var(--out);background:var(--outbg)}
+  .bgi.b4{color:var(--card);background:var(--out)}
+  small .bgi{margin-right:5px;font-size:10.5px;padding:2px 5px}
+  .bgiv{text-align:right}
+  .bgiv .bgi{font-size:12.5px;padding:4px 8px}
+  .bgiv .bgi i{display:none}
+  .bgiv.none{color:var(--muted)}
   .injTeam+.injTeam{margin-top:12px}
   .injTeam .dSub{margin-bottom:2px}
   .injOk{padding:6px 0 2px;color:var(--good);font-size:14px}
@@ -892,7 +907,7 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
     text-transform:uppercase;letter-spacing:.04em}
   .injClub .cd{width:20px;height:20px}
   .injClub em{font-style:normal;font-weight:400;text-transform:none;letter-spacing:0}
-  .injRow{display:grid;grid-template-columns:minmax(0,1.5fr) 96px minmax(0,1.3fr) 118px 74px;gap:12px;align-items:center;
+  .injRow{display:grid;grid-template-columns:minmax(0,1.5fr) 96px minmax(0,1.3fr) 118px 58px 74px;gap:12px;align-items:center;
     padding:8px 15px;font-size:15px}
   .injRow+.injRow{border-top:1px solid var(--line2)}
   .injRow.mine{background:var(--selbg)}
@@ -903,8 +918,9 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
   .injRow .rd,.injRow .tr{display:flex;flex-direction:column;min-width:0}
   .injRow .rd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .injRow .own{text-align:right;color:var(--muted);font-size:14px}
+  .injRow .bg{text-align:right}
   .injRow .tag{font-size:11.5px;color:var(--accent);font-weight:600}
-  .injHead{display:grid;grid-template-columns:minmax(0,1.5fr) 96px minmax(0,1.3fr) 118px 74px;gap:12px;padding:9px 15px;
+  .injHead{display:grid;grid-template-columns:minmax(0,1.5fr) 96px minmax(0,1.3fr) 118px 58px 74px;gap:12px;padding:9px 15px;
     font-size:13px;color:var(--muted);border-bottom:1px solid var(--line2)}
   .injHead span:last-child{text-align:right}
   .injErr{margin:10px 15px 0;padding:8px 11px;border-radius:8px;background:var(--maybebg);color:var(--maybe);font-size:14px}
@@ -915,6 +931,8 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
     .injRow .rd,.injRow .tr{grid-column:1/-1;flex-direction:row;gap:6px;flex-wrap:wrap;font-size:14px}
     .injRow .rd{padding-left:32px}.injRow .tr{padding-left:32px;color:var(--muted)}
     .injRow .own{display:none}
+    .injRow .bg{grid-column:1/-1;padding-left:32px;text-align:left}
+    .injRow .bg:empty{display:none}
     .injClub{padding:11px 13px 3px}
     #ijKind{flex-wrap:nowrap;overflow-x:auto;margin:0 -13px;padding:1px 13px 3px;scrollbar-width:none}
   }
@@ -1132,7 +1150,9 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
     .p{min-width:0;grid-template-columns:22px minmax(0,1fr) auto auto 52px auto;grid-template-rows:auto auto;
       gap:3px 9px;padding:9px 12px 9px 0}
     .p>.cbx{grid-area:1/1/3/2;margin-left:8px}
-    .p>.naam{grid-area:1/2/2/5}
+    .p>.naam{grid-area:1/2/2/4}
+    .p>.bgiv{grid-area:1/4/2/5}
+    .p>.bgiv.none{visibility:hidden}
     .p>.club{grid-area:2/2/3/3}
     .p>div:nth-of-type(4){grid-area:2/3/3/4}
     .p>div:nth-of-type(5){grid-area:2/4/3/5}
@@ -1400,7 +1420,9 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
       <h2>Blessures en schorsingen <em id="ijCnt"></em></h2>
       <p class="intro">Alle afwezigen en twijfelgevallen in de Eredivisie, met reden en verwachte terugkeer.
         Een percentage is de kans dat de speler speelt. Bron: <a href="https://www.blessuresenschorsingen.nl/" target="_blank" rel="noopener">blessuresenschorsingen.nl</a>,
-        elk half uur opgehaald <span id="ijFresh"></span>.</p>
+        elk half uur opgehaald <span id="ijFresh"></span>.
+        BGI is de blessuregevoeligheidsindex van dezelfde site (0 tot 100). Hoe vaker en ernstiger iemand geblesseerd was, hoe hoger.
+        Vanaf 60 is het risico verhoogd. Elke speler wordt ongeveer eens per dag ververst.</p>
       <p class="injErr" id="ijErr" hidden></p>
       <div class="filters">
         <div class="row">
@@ -1415,7 +1437,7 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
           <button class="chip" data-k="susp" aria-pressed="false">Geschorst of afwezig</button>
         </div>
       </div>
-      <div class="injHead"><span>Speler</span><span>Status</span><span>Reden</span><span>Terug</span><span>Gekozen</span></div>
+      <div class="injHead"><span>Speler</span><span>Status</span><span>Reden</span><span>Terug</span><span title="Blessuregevoeligheidsindex">BGI</span><span>Gekozen</span></div>
       <div id="ijList"></div>
     </section>
   </div>
@@ -1447,6 +1469,12 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
         <button class="chip" data-xp="y" aria-pressed="false">Cijfers bekend</button>
         <button class="chip" data-xp="n" aria-pressed="false">Cijfers ontbreken</button>
       </div>
+      <div class="row" id="fBgi" role="group" aria-label="Blessuregevoeligheid" title="Blessuregevoeligheidsindex van blessuresenschorsingen.nl. Spelers zonder BGI blijven zichtbaar.">
+        <button class="chip" data-bgi="" aria-pressed="true">BGI: alles</button>
+        <button class="chip" data-bgi="40" aria-pressed="false">Onder 40</button>
+        <button class="chip" data-bgi="60" aria-pressed="false">Onder 60</button>
+        <button class="chip" data-bgi="80" aria-pressed="false">Onder 80</button>
+      </div>
       <div class="row">
         <label class="toggle"><input type="checkbox" id="hideOff" checked> Uit verbergen</label>
         <label class="toggle"><input type="checkbox" id="hideFull"> Clubs verbergen die ik al gebruik</label>
@@ -1468,6 +1496,7 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
         <button data-k="prijs">Prijs<span class="arw">▲</span></button>
         <button data-k="xp">xP<span class="arw">▲</span></button>
         <button data-k="actual">Echt<span class="arw">▲</span></button>
+        <button data-k="bgi" title="Blessuregevoeligheidsindex (0 tot 100, hoger is blessuregevoeliger)">BGI<span class="arw">▲</span></button>
         <span style="justify-content:flex-end" title="Notitie" aria-label="Notitie">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px">
             <path d="M7 3h8l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M15 3v4h4"/><path d="M9 12h6M9 16h4"/>
@@ -1840,7 +1869,7 @@ let S={on:{},notes:{},teams:[newTeam('Opstelling 1')],active:null,clubs:{},xp:{}
   history:[{"date":"2026-09-13","asOf":"tot en met ronde 6","totalTeams":349,"teams":[{"lineupId":5485,"naam":"FC Sportfreunden","rank":50,"punten":2},{"lineupId":5486,"naam":"Prive","rank":50,"punten":2}]}]};
 S.active=S.teams[0].id;
 let F={q:'',club:new Set(),pos:new Set(),pr:new Set(),mk:new Set(),xp:new Set(),
-       key:'club',dir:1,hideOff:true,hideFull:false};
+       key:'club',dir:1,hideOff:true,hideFull:false,bgiMax:null};
 let X={q:'',src:new Set(['on','squad','xp'])};
 let P={q:'',club:new Set(),pos:new Set(),key:'own',dir:-1};
 let A={q:'',club:new Set(),pos:new Set(),hideEmpty:true,key:'total',dir:-1};
@@ -1946,6 +1975,7 @@ function filtered(){
     if(F.pr.size&&!F.pr.has(String(p.prijs)))return false;
     if(F.mk.size&&!F.mk.has(m))return false;
     if(F.xp.size){const has=xpOf(p)!==null?'y':'n';if(!F.xp.has(has))return false;}
+    if(F.bgiMax!==null){const b=bgiOf(p);if(b&&b.s>=F.bgiMax)return false;}
     return true;
   });
   const d=F.dir,an=(a,b)=>a.an.localeCompare(b.an,'nl');
@@ -1959,6 +1989,11 @@ function filtered(){
       const xa=xpOf(a),xb=xpOf(b);
       if(xa===null&&xb===null)v=0; else if(xa===null)return 1; else if(xb===null)return -1;
       else v=xa-xb;
+    }
+    else if(F.key==='bgi'){
+      const ba=bgiOf(a),bb=bgiOf(b);
+      if(!ba&&!bb)v=0; else if(!ba)return 1; else if(!bb)return -1;
+      else v=ba.s-bb.s;
     }
     else if(F.key==='actual'){
       const xa=actualOf(a),xb=actualOf(b);
@@ -2010,6 +2045,7 @@ function renderPool(){
       <div>${prijs(p.prijs)}</div>
       <div class="xpv ${x===null?'none':''}">${x===null?'—':fmt1(x)}</div>
       <div class="xpv ${ax===null?'none':''}" title="Werkelijke punten tot nu toe">${ax===null?'—':fmt1(ax)}</div>
+      ${bgiCell(p)}
       <div class="nw"><button class="noteBtn ${nt?'has':''}" data-noteedit="1"
         title="${nt?'Notitie bewerken':'Notitie toevoegen'}" aria-label="Notitie bij ${esc(p.naam)}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2053,7 +2089,7 @@ function renderSquad(){
       cells.push(`<div class="sl ${isOn(p.id)?'':'off'}">
         <span class="badge">${shirt(p.club)}
           <button class="rm" data-drop="${esc(p.id)}" title="${esc(p.naam)} uit je elftal halen">×</button></span>
-        <b title="${esc(p.naam)}">${esc(p.naam)}</b>${injb(p)}
+        <b title="${esc(p.naam)}">${esc(p.naam)}</b>${nameb(p)}
         <span class="cl">${esc(p.club)}</span>${prijs(p.prijs)}
         <span class="xpv ${x===null?'none':''}">${x===null?'geen cijfers':fmt1(x)+' xP'}</span></div>`);});
     for(let i=have.length;i<f[k];i++)cells.push(`<div class="sl free"><span class="ring"></span></div>`);
@@ -2145,7 +2181,7 @@ function renderXList(){
   L.innerHTML=r.map(p=>{
     const x=S.xp[p.id]||{},v=xpOf(p);
     return `<div class="xr" data-id="${esc(p.id)}">
-      <span class="who">${shirt(p.club)}${posb(p.pos)}<b title="${esc(p.naam)}">${esc(p.naam)}</b>${injb(p)}</span>
+      <span class="who">${shirt(p.club)}${posb(p.pos)}<b title="${esc(p.naam)}">${esc(p.naam)}</b>${nameb(p)}</span>
       ${XCOL.map(c=>{const ok=useable(c.k,p.pos);
         const auto=ok&&((c.k==='tp'&&!x.tpm&&ppmOf(p.club)>0)||(c.k==='cs'&&!x.csm&&cspOf(p.club)>0));
         return `<input class="xin" type="number" min="0" step="1" data-xf="${c.k}"
@@ -2212,13 +2248,19 @@ function chipGroup(sel2,set,key,after){
 chipGroup('fClub',F.club,'club');chipGroup('fPos',F.pos,'pos');
 chipGroup('fPrice',F.pr,'pr');chipGroup('fMark',F.mk,'mk');
 chipGroup('fXp',F.xp,'xp');
+document.getElementById('fBgi').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  F.bgiMax=b.dataset.bgi?+b.dataset.bgi:null;
+  document.querySelectorAll('#fBgi .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPool();
+});
 chipGroup('xSrc',X.src,'src',renderXList);
 document.getElementById('q').addEventListener('input',e=>{F.q=e.target.value.trim().toLowerCase();renderPool();});
 document.getElementById('qClr').onclick=()=>{
   F.q='';document.getElementById('q').value='';document.getElementById('q').focus();renderPool();};
 document.getElementById('btnFilterClear').onclick=()=>{
   F.q='';F.club.clear();F.pos.clear();F.pr.clear();F.mk.clear();F.xp.clear();
-  F.hideOff=true;F.hideFull=false;
+  F.hideOff=true;F.hideFull=false;F.bgiMax=null;
+  document.querySelectorAll('#fBgi .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bgi===''));
   document.getElementById('q').value='';
   document.getElementById('hideOff').checked=true;
   document.getElementById('hideFull').checked=false;
@@ -2379,7 +2421,7 @@ document.getElementById('noteDlgCancel').onclick=()=>noteDlg.close();
 let DW={pos:''};
 function dRow(i,p,sub,valHtml){
   return `<div class="dRow"><span class="nr">${i}</span>
-    <span class="who">${shirt(p.club)}<span class="t"><b title="${esc(p.naam)}">${esc(p.naam)}</b><small>${injb(p)}${esc(p.club)} · ${p.pos} · €${p.prijs}${sub?' · '+sub:''}</small></span></span>
+    <span class="who">${shirt(p.club)}<span class="t"><b title="${esc(p.naam)}">${esc(p.naam)}</b><small>${nameb(p)}${esc(p.club)} · ${p.pos} · €${p.prijs}${sub?' · '+sub:''}</small></span></span>
     <span class="val">${valHtml}</span></div>`;
 }
 function fmtDate(iso){
@@ -2540,7 +2582,7 @@ function renderPop(){
       <button class="toggleSw" data-toggle="1" aria-pressed="${tOn}"
         title="${tOn?'Zet uit':'Zet aan'}" aria-label="${esc(p.naam)} aan of uit"></button>
       <div class="club">${shirt(p.club)}<span>${esc(p.club)}</span></div>
-      <div class="naam" title="${esc(p.naam)}"><span class="nmx">${esc(p.naam)}</span>${injb(p)}</div>
+      <div class="naam" title="${esc(p.naam)}"><span class="nmx">${esc(p.naam)}</span>${nameb(p)}</div>
       <div>${posb(p.pos)}</div>
       <div>${prijs(p.prijs)}</div>
       <div class="ownwrap"><span class="ownbar"><i style="width:${Math.round(cnt/maxCount*100)}%"></i></span>
@@ -2639,7 +2681,7 @@ function renderActList(){
   L.innerHTML=r.map(p=>{
     const x=(S.actual&&S.actual.players&&S.actual.players[p.id])||{},v=actualOf(p);
     return `<div class="xr">
-      <span class="who">${shirt(p.club)}${posb(p.pos)}<b title="${esc(p.naam)}">${esc(p.naam)}</b>${injb(p)}</span>
+      <span class="who">${shirt(p.club)}${posb(p.pos)}<b title="${esc(p.naam)}">${esc(p.naam)}</b>${nameb(p)}</span>
       ${XCOL.map(c=>{const ok=useable(c.k,p.pos);
         return `<span class="actval ${ok?'':'dim'}">${ok?(v===null?'':(x[c.k]??0)):''}</span>`;}).join('')}
       <span class="xpv ${v===null?'none':''}">${v===null?'—':fmt1(v)}</span>
@@ -3089,7 +3131,7 @@ const fl=f=>f==='433'?'4-3-3':'4-4-2';
 const formOf=ps=>Object.keys(FORMS).find(f=>'KVMA'.split('').every(k=>FORMS[f][k]===ps.filter(p=>p.pos===k).length))||null;
 function swPerson(p,cls,extra){
   return `<span class="swP ${cls}">${shirt(p.club)}<span class="t"><b title="${esc(p.naam)}">${esc(p.naam)}</b>
-    <small>${injb(p)}${posb(p.pos)} ${fmt1(swPts(p))} pt · €${p.prijs} · ${esc(p.club)}</small></span>${extra||''}</span>`;
+    <small>${nameb(p)}${posb(p.pos)} ${fmt1(swPts(p))} pt · €${p.prijs} · ${esc(p.club)}</small></span>${extra||''}</span>`;
 }
 function swRankFor(total,myId){
   const rows=LIVE&&LIVE.rows;if(!rows||!rows.length)return null;
@@ -3131,7 +3173,7 @@ function renderPzSugs(){
   const t=swTeam(),st=pzState(t),p=byId(SW.open);if(!p)return;
   const l=pzCands(t,st,p);
   box.innerHTML=l.length?l.map(({c,why})=>`<button class="pzSug" data-pick="${esc(c.id)}" ${why?'aria-disabled="true"':''}>
-      ${shirt(c.club)}<span class="t"><b>${esc(c.naam)}</b><small>${injb(c)}${posb(c.pos)} €${c.prijs} · ${esc(c.club)}${why?` · <i>${esc(why)}</i>`:''}</small></span>
+      ${shirt(c.club)}<span class="t"><b>${esc(c.naam)}</b><small>${nameb(c)}${posb(c.pos)} €${c.prijs} · ${esc(c.club)}${why?` · <i>${esc(why)}</i>`:''}</small></span>
       <span class="v">${fmt1(swPts(c))}<small>${swPts(c)-swPts(p)>=0?'+':''}${fmt1(swPts(c)-swPts(p))}</small></span></button>`).join('')
     :'<p class="note" style="padding:6px 0">Geen speler gevonden.</p>';
 }
@@ -3391,6 +3433,26 @@ function injTitle(i){
 }
 function injb(p){const i=p&&injOf(p.id);
   return i?`<span class="inj ${injKind(i)}" title="${esc(injTitle(i))}">${esc(injLabel(i))}</span>`:'';}
+/* blessuregevoeligheidsindex (BGI) */
+var BGI=null,BGI_BY=null;
+function setBgi(d){BGI=d&&d.players?d:null;BGI_BY=new Map(Object.entries(BGI?BGI.players:{}));}
+function bgiOf(p){return p&&BGI_BY&&BGI_BY.get(p.id)||null;}
+function bgiCls(b){return 'b'+Math.min(4,Math.max(0,Math.floor(b.s/20)));}
+function bgiTitle(b){
+  const parts=[`Blessuregevoeligheidsindex ${fmt1(b.s)} van 100: ${b.cat.toLowerCase()}`];
+  if(b.n!==null&&b.n!==undefined)parts.push(b.n?`${b.n} blessure${b.n===1?'':'s'}, ${b.dagen||0} dagen afwezig${b.langst?', langste '+b.langst+' dagen':''}`:'Geen meetellende blessures bekend');
+  if(b.zone)parts.push('Vooral: '+b.zone.toLowerCase());
+  if(b.patroon)parts.push('Patroon: '+b.patroon);
+  const opb=[['Zwaarte',b.z],['Herhaling',b.h],['Spreiding',b.sp],['Hoe actueel',b.ac]].filter(x=>x[1]!==null&&x[1]!==undefined);
+  if(opb.length)parts.push(opb.map(x=>x[0]+' '+x[1]).join(' · '));
+  if(b.rel)parts.push(b.rel+(b.seiz?`, ${b.seiz} seizoen${b.seiz===1?'':'en'} data`:''));
+  return parts.join('\n');
+}
+function bgib(p){const b=bgiOf(p);
+  return b?`<span class="bgi ${bgiCls(b)}" title="${esc(bgiTitle(b))}"><i>BGI</i>${Math.round(b.s)}</span>`:'';}
+function bgiCell(p){const b=bgiOf(p);
+  return b?`<div class="bgiv">${bgib(p)}</div>`:'<div class="bgiv none" title="Nog geen BGI bekend">—</div>';}
+function nameb(p){return injb(p)+bgib(p);}
 const injOrder=i=>({out:0,susp:1,na:1,doubt:2})[injKind(i)]*1000+(100-(parseInt(i.status)||0));
 function injMineIds(){const s=new Set();(MINE||[]).forEach(t=>t.players.forEach(id=>s.add(id)));return s;}
 function renderInjDash(){
@@ -3437,6 +3499,7 @@ function renderInj(){
           <span class="st"><span class="inj ${injKind(i)}" title="${esc(injTitle(i))}">${esc(injLabel(i))}</span></span>
           <span class="rd"><span title="${esc(i.reden)}">${esc(i.reden)}</span>${i.sinds?`<small>${esc(i.sinds)}</small>`:''}</span>
           <span class="tr"><span>${esc(i.terugTekst||'onbekend')}</span></span>
+          <span class="bg">${p?bgib(p):''}</span>
           <span class="own">${p&&tot?fmt1(cnt/tot*100)+'%':'–'}</span>
         </div>`;}).join('')+'</div>';
   }).join('');
@@ -3459,6 +3522,7 @@ async function loadCloudData(){
     if(d.updatedAt)S.dataUpdatedAt=d.updatedAt;
     LIVE=d.live||null;
     setInjuries(d.injuries);
+    setBgi(d.bgi);
     MINE=Array.isArray(d.mine)?d.mine:mineFromSquads(d.squads);
   }catch(e){ /* lokaal geopend zonder data.json, of geen netwerk: stil negeren */ }
 }

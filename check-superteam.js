@@ -430,7 +430,7 @@ async function computeLive(seasonId, standings, cur, squads) {
 const INJ_URL = 'https://www.blessuresenschorsingen.nl/';
 const INJ_EVERY_MIN = 30; // niet elke 5 minuten een pagina van 1 MB ophalen
 
-const ENT = { nbsp: ' ', quot: '"', apos: "'", lt: '<', gt: '>', amp: '&', mdash: '—', ndash: '–', acute: '´', hellip: '…' };
+const ENT = { nbsp: ' ', quot: '"', apos: "'", lt: '<', gt: '>', amp: '&', mdash: '—', ndash: '–', acute: '´', hellip: '…', middot: '·', bull: '•', eacute: 'é', euml: 'ë', iuml: 'ï', ouml: 'ö', uuml: 'ü' };
 const decode = s => s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
   .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
   .replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] ?? m);
@@ -502,6 +502,149 @@ async function fetchInjuries() {
   const players = list.map(p => { const r = matchInjury(rows, p); return { id: r ? r.id : null, ...p }; });
   console.log(`Blessures: ${players.length} spelers, ${players.filter(p => p.id).length} gekoppeld aan de spelerslijst.`);
   return players;
+}
+
+/* ---------- blessuregevoeligheidsindex (BGI) ---------- */
+// Elke spelerspagina op blessuresenschorsingen.nl heeft een BGI van 0 tot 100, ook bij fitte spelers.
+// De clubpagina's geven de links naar alle spelers. Per run halen we een portie spelerspagina's op,
+// zodat elke speler ongeveer eens per dag ververst wordt zonder de site (of de run) te belasten.
+const INJ_BASE = 'https://www.blessuresenschorsingen.nl';
+const BGI_EVERY_H = 24;        // spelerspagina opnieuw ophalen na zoveel uur
+const BGI_INDEX_EVERY_H = 24;  // clubpagina's (wie speelt waar) opnieuw na zoveel uur
+const BGI_BATCH = 40;          // spelerspagina's per run
+const BGI_GAP_MS = Number(process.env.BGI_GAP_MS ?? 400);        // pauze tussen verzoeken
+const BGI_CATS = ['Laag risico', 'Licht verhoogd', 'Gemiddeld risico', 'Verhoogd risico', 'Zeer hoog risico'];
+const BGI_POS = { Keeper: 'keeper', Doelman: 'keeper', Verdediger: 'verdediger', Middenvelder: 'middenvelder', Aanvaller: 'aanvaller' };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const htmlText = s => decode(s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+
+async function getHtml(url) {
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (compatible; superteam-dashboard; +https://github.com/OvionDigital/super-team)',
+      'Accept': 'text/html', 'Accept-Language': 'nl-NL,nl;q=0.9'
+    }
+  });
+  if (!res.ok) throw new Error(`${res.status} op ${url}`);
+  return res.text();
+}
+
+// Clubs van de homepage: de link om de h2 met de clubnaam heen.
+function parseClubLinks(html) {
+  const start = html.indexOf('id="club-list"');
+  if (start < 0) throw new Error('Blok club-list niet gevonden op blessuresenschorsingen.nl');
+  const body = html.slice(start);
+  const out = [];
+  let prevEnd = 0;
+  for (const m of body.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)) {
+    const club = htmlText(m[1]);
+    const before = body.slice(Math.max(prevEnd, m.index - 800), m.index);
+    prevEnd = m.index + m[0].length;
+    const links = [...before.matchAll(/href="(?:https?:\/\/www\.blessuresenschorsingen\.nl)?\/([a-z0-9-]+)"/g)]
+      .map(x => x[1]).filter(s => !/-\d+$/.test(s));
+    const slug = links.pop() || club.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (club && !out.some(c => c.slug === slug)) out.push({ club, slug });
+  }
+  return out;
+}
+
+// Alle spelers op een clubpagina: geblesseerden (player-row) en het blok zonder blessure.
+function parseClubPlayers(html) {
+  const out = new Map();
+  const re = /<a\s[^>]*href="(?:https?:\/\/www\.blessuresenschorsingen\.nl)?\/([a-z0-9-]+-\d+)"[^>]*>([\s\S]*?)<\/a>/g;
+  let m;
+  while ((m = re.exec(html))) {
+    if (out.has(m[1])) continue;
+    const inner = m[2];
+    const strong = inner.match(/<strong[^>]*>([\s\S]*?)<\/strong>/);
+    const alt = inner.match(/<img[^>]*\balt="([^"]+)"/);
+    let naam = strong ? htmlText(strong[1]) : alt ? decode(alt[1]).trim() : htmlText(inner);
+    const w = naam.split(' ');
+    if (w.length % 2 === 0 && w.slice(0, w.length / 2).join(' ') === w.slice(w.length / 2).join(' ')) naam = w.slice(0, w.length / 2).join(' ');
+    if (naam) out.set(m[1], naam);
+  }
+  return [...out].map(([slug, naam]) => ({ slug, naam }));
+}
+
+// BGI-blok van een spelerspagina. Leest de tekst, niet de opmaak, zodat een nieuwe class-naam niets breekt.
+function parseBgi(html) {
+  const t = htmlText(html);
+  const num = s => parseFloat(String(s).replace(',', '.'));
+  const exact = t.match(/BGI van (\d+(?:[.,]\d+)?)/);
+  const whole = t.match(/BGI-score\s+(?:[A-Za-z]+ ){1,3}(\d+)\s+\d+\s*\/\s*100/) || t.match(/(\d+)\s*\/\s*100\s+\S+ valt in de bandbreedte/);
+  const s = exact ? num(exact[1]) : whole ? num(whole[1]) : null;
+  if (s === null || isNaN(s) || s < 0 || s > 100) return null;
+  const catM = t.match(new RegExp('BGI-score\\s+(' + BGI_CATS.join('|') + ')'));
+  const cat = catM ? catM[1] : BGI_CATS[Math.min(4, Math.floor(s / 20))];
+  const relM = t.match(/100\s+([A-Za-z][A-Za-z ]*?)\s*·\s*gebaseerd op (\d+) seizoen/);
+  const part = label => { const x = t.match(new RegExp(label + '\\s+(\\d+)\\s*/\\s*100')); return x ? +x[1] : null; };
+  const int = re => { const x = t.match(re); return x ? +x[1] : null; };
+  const str = re => { const x = t.match(re); const v = x && x[1].trim(); return v && v !== '—' && v !== '-' ? v : null; };
+  const posM = t.match(/\((?:[A-Z]{2,3})\)\s+(Keeper|Doelman|Verdediger|Middenvelder|Aanvaller)\b/);
+  return {
+    s: Math.round(s * 10) / 10, cat,
+    rel: relM ? relM[1].trim() : null, seiz: relM ? +relM[2] : null,
+    z: part('Zwaarte'), h: part('Herhaling'), sp: part('Spreiding'), ac: part('Hoe actueel'),
+    n: int(/Totaal blessures\s+(\d+)/), dagen: int(/Totale dagen out\s+(\d+)/), langst: int(/Langste afwezigheidsperiode\s+(\d+)/),
+    zone: str(/Dominante blessurezone\s+(.+?)\s+Blessurepatroon/), patroon: str(/Blessurepatroon\s+(.+?)\s+Totaal blessures/),
+    pos: posM ? BGI_POS[posM[1]] : null
+  };
+}
+
+// Werkt data.bgi bij. state houdt bij wie waar staat en wanneer we iemand voor het laatst ophaalden.
+async function updateBgi(prevBgi, state) {
+  const now = Date.now(), H = 36e5;
+  const players = { ...((prevBgi && prevBgi.players) || {}) };
+  let index = state.bgiIndex || null, indexAt = state.bgiIndexAt || null;
+  const seen = { ...(state.bgiSeen || {}) };
+  let changed = false;
+
+  if (!index || !indexAt || now - Date.parse(indexAt) > BGI_INDEX_EVERY_H * H || process.env.FORCE_CRAWL) {
+    const rows = await poolRows();
+    const clubs = parseClubLinks(await getHtml(INJ_BASE + '/'));
+    if (clubs.length < 15) throw new Error(`Maar ${clubs.length} clubs gevonden op de homepage.`);
+    const next = {};
+    let unmatched = 0;
+    for (const c of clubs) {
+      await sleep(BGI_GAP_MS);
+      let list;
+      try { list = parseClubPlayers(await getHtml(`${INJ_BASE}/${c.slug}`)); }
+      catch (err) { console.error(`BGI: clubpagina ${c.slug} mislukt:`, err.message); continue; }
+      for (const p of list) {
+        const r = matchInjury(rows, { club: c.club, naam: p.naam });
+        if (r) next[r.id] = `${INJ_BASE}/${p.slug}`; else unmatched++;
+      }
+    }
+    if (Object.keys(next).length < 200) throw new Error(`Maar ${Object.keys(next).length} spelers gekoppeld via de clubpagina's.`);
+    index = next; indexAt = new Date().toISOString();
+    for (const id of Object.keys(players)) if (!index[id]) { delete players[id]; changed = true; }
+    console.log(`BGI: ${Object.keys(index).length} spelers gekoppeld via ${clubs.length} clubpagina's, ${unmatched} niet in de Superteam-lijst.`);
+  }
+
+  // Nieuwe spelers eerst, daarna wie het langst niet is opgehaald.
+  const due = Object.keys(index)
+    .filter(id => !players[id] || !seen[id] || now - Date.parse(seen[id]) > BGI_EVERY_H * H || players[id].url !== index[id])
+    .sort((a, b) => (players[a] ? 1 : 0) - (players[b] ? 1 : 0) || String(seen[a] || '').localeCompare(String(seen[b] || '')))
+    .slice(0, BGI_BATCH);
+  let ok = 0, miss = 0;
+  for (const id of due) {
+    await sleep(BGI_GAP_MS);
+    let r = null;
+    try { r = parseBgi(await getHtml(index[id])); }
+    catch (err) { console.error(`BGI: ${id} mislukt:`, err.message); }
+    seen[id] = new Date().toISOString();
+    if (!r) { miss++; if (miss >= 5 && !ok) throw new Error('Geen BGI gevonden op 5 spelerspagina\'s op rij, pagina is waarschijnlijk veranderd.'); continue; }
+    ok++;
+    const { pos: _p, ...val } = r;
+    const entry = { url: index[id], ...val };
+    if (JSON.stringify(players[id]) !== JSON.stringify(entry)) { players[id] = entry; changed = true; }
+  }
+  for (const id of Object.keys(seen)) if (!index[id]) delete seen[id];
+  if (due.length) console.log(`BGI: ${ok} van ${due.length} spelerspagina's gelezen, ${Object.keys(players).length} spelers met een BGI.`);
+
+  state.bgiIndex = index; state.bgiIndexAt = indexAt; state.bgiSeen = seen;
+  const bgi = { updatedAt: changed || !prevBgi ? new Date().toISOString() : prevBgi.updatedAt, source: INJ_BASE, players };
+  return { bgi, changed: changed || !!(prevBgi && prevBgi.error) || !prevBgi };
 }
 
 /* ---------- main ---------- */
@@ -591,6 +734,16 @@ async function main() {
     }
   }
 
+  // 3c. Blessuregevoeligheidsindex, in porties. Ook dit mag de rest niet raken.
+  const bgiState = { bgiIndex: prevState.bgiIndex, bgiIndexAt: prevState.bgiIndexAt, bgiSeen: prevState.bgiSeen };
+  try {
+    const { bgi, changed: bgiChanged } = await updateBgi(data.bgi, bgiState);
+    if (bgiChanged) data.bgi = bgi;
+  } catch (err) {
+    console.error('BGI ophalen mislukt:', err);
+    if (data.bgi && !data.bgi.error) data.bgi = { ...data.bgi, error: 'De blessuregevoeligheid kon niet worden bijgewerkt.' };
+  }
+
   if (JSON.stringify(data) !== before) {
     data.updatedAt = new Date().toISOString();
     await fs.writeFile(DATA_FILE, JSON.stringify(data, null, 2));
@@ -610,8 +763,8 @@ async function main() {
     console.log('Melding verstuurd.');
   }
 
-  await fs.writeFile(STATE_FILE, JSON.stringify({ signature, checkedAt: new Date().toISOString(), injuriesAt }, null, 2));
+  await fs.writeFile(STATE_FILE, JSON.stringify({ signature, checkedAt: new Date().toISOString(), injuriesAt, ...bgiState }, null, 2));
 }
 
 if (require.main === module) main().catch(err => { console.error(err); process.exit(1); });
-module.exports = { parseInjuries, matchInjury, poolRows, decode, computeLive };
+module.exports = { parseInjuries, matchInjury, poolRows, decode, computeLive, parseBgi, parseClubLinks, parseClubPlayers, updateBgi };

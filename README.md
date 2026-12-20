@@ -14,6 +14,12 @@ Blessures en schorsingen komen hooguit elk half uur van de homepage van
 blessuresenschorsingen.nl (in `data.json` → `injuries`). Lukt dat ophalen niet,
 dan blijft de laatst bekende stand staan met een melding in het tabblad Blessures.
 
+De blessuregevoeligheidsindex (BGI, 0 tot 100) staat op elke spelerspagina van
+blessuresenschorsingen.nl. De Action leest eens per dag de clubpagina's om te weten
+welke speler bij welke pagina hoort, en haalt per run 40 spelerspagina's op, zodat
+iedereen ongeveer dagelijks ververst wordt (`data.json` → `bgi`). Wanneer wie is
+opgehaald staat in `state.json`, zodat `data.json` alleen verandert als een BGI verandert.
+
 Let op: populariteit en werkelijke punten van alle 491 spelers worden nog
 niet automatisch ververst, dat blijft voorlopig iets wat je af en toe aan
 Claude vraagt. Alleen jouw eigen rang/punten (het grafiekje) houdt zichzelf
