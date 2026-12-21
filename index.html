@@ -557,6 +557,15 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
   .nav button svg,.nav a svg{width:18px;height:18px;flex:0 0 auto;opacity:.75}
   .nav a[aria-current="page"]{color:var(--ink);background:var(--selbg);font-weight:600}
   .nav a[aria-current="page"] svg{opacity:1;color:var(--accent)}
+  .nav .sync+.theme{margin-top:7px}
+  .nav .sync[data-st="ok"] svg{color:var(--good);opacity:1}
+  .nav .sync[data-st="err"]{color:var(--out)}
+  .syncBody p{margin:0 0 10px;font-size:15px;color:var(--muted);line-height:1.5}
+  .syncBody ol{margin:0 0 12px;padding-left:20px;font-size:15px;line-height:1.6}
+  .syncBody a{color:var(--accent)}
+  .syncBody input{width:100%;margin-bottom:10px}
+  .syncBody .err{color:var(--out)}
+  .syncBtns{display:flex;flex-wrap:wrap;gap:8px}
   .nav a:hover{color:var(--ink);background:var(--focus)}
   .nav .theme{margin:auto 2px 0;border:1px solid var(--line);border-radius:7px;padding:9px 12px;
     justify-content:center;font-size:14px;font-stretch:94%}
@@ -737,7 +746,9 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
   .mineTag{font-size:11.5px;border:1px solid currentColor;border-radius:10px;padding:0 6px;opacity:.75;margin-left:2px}
   .bres .swRow{padding:7px 0}
   .swRow.pzIdle,.swRow.pzIdle:is(*){grid-template-columns:minmax(0,1fr) auto}
-  .swEarlyL{font-size:15px;font-weight:550;font-stretch:96%;cursor:pointer}
+  .ficRow[hidden]{display:none}
+  .dwidget .ficRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 12px}
+  .ficL{font-size:15px;font-weight:550;font-stretch:96%;cursor:pointer}
   .swAlt{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
   .swAlt summary{cursor:pointer;font-size:14px;font-weight:600;font-stretch:92%;padding:4px 0;color:var(--ink)}
   .swOpt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid var(--line2);font-size:14px}
@@ -1264,6 +1275,9 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
     Blessures</a>
+  <button id="syncBtn" class="theme sync" data-st="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.2L3.5 9M4 13a8 8 0 0 0 14.3 4.2l2.2-2.2M3.5 4.5V9H8M20.5 19.5V15H16"/></svg>
+    <span id="syncTxt">Synchroniseren</span></button>
   <button id="themeBtn" class="theme" title="Wissel tussen licht en donker" aria-pressed="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
       <circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M4.2 12H2M22 12h-2.2M6.3 6.3 4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5"/></svg>
@@ -1330,6 +1344,11 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
     <section class="dwidget dFull">
       <div class="dHead"><h3>Voorlopige stand <span class="dMeta" id="lvRound"></span></h3>
         <a class="dLink" href="https://github.com/OvionDigital/super-team/actions/workflows/check-superteam.yml" target="_blank" rel="noopener" title="Open GitHub en kies Run workflow">Verversen via GitHub</a></div>
+      <div class="row ficRow">
+          <button class="toggleSw" data-fic="live" id="fic_live" aria-pressed="false"></button>
+          <label class="ficL" for="fic_live">Ronde 1 t/m 5 fictief meetellen</label>
+          <span class="note ficN" style="padding:0"></span>
+        </div>
       <div class="heroTeams lvMe" id="lvMe"></div>
       <p class="lvBanner" id="lvBanner"></p>
     </section>
@@ -1354,13 +1373,13 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
       <h2>Wissels <em id="swAsOf"></em></h2>
       <p class="intro">Alles hier kijkt terug: hoeveel punten had je nu gehad als deze spelers er vanaf het begin in hadden gestaan.
         Er zit geen voorspelling in. Je mag maximaal drie spelers wisselen, binnen €25 miljoen en met elf verschillende clubs.
-        Alles wat je hier instelt wordt automatisch bewaard in deze browser.</p>
+        Alles wat je hier instelt wordt automatisch bewaard.</p>
       <div class="filters">
         <div class="row" id="swTeam" role="group" aria-label="Team"></div>
-        <div class="row">
-          <button class="toggleSw" id="swEarly" aria-pressed="false"></button>
-          <label class="swEarlyL" for="swEarly">Speelronde 1 t/m 5 fictief meetellen</label>
-          <span class="note" id="swEarlyN" style="padding:0"></span>
+        <div class="row ficRow">
+          <button class="toggleSw" data-fic="swap" id="fic_swap" aria-pressed="false"></button>
+          <label class="ficL" for="fic_swap">Ronde 1 t/m 5 fictief meetellen</label>
+          <span class="note ficN" style="padding:0"></span>
         </div>
         <p class="note" id="swWarn" hidden style="padding:0"></p>
       </div>
@@ -1609,6 +1628,11 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
           <button class="chip" data-bmetric="xp" aria-pressed="true">Verwachte punten</button>
           <button class="chip" data-bmetric="actual" aria-pressed="false">Werkelijke punten</button>
         </div>
+        <div class="row ficRow" id="bFic" hidden>
+          <button class="toggleSw" data-fic="best" id="fic_best" aria-pressed="false"></button>
+          <label class="ficL" for="fic_best">Ronde 1 t/m 5 fictief meetellen</label>
+          <span class="note ficN" style="padding:0"></span>
+        </div>
         <div class="row">
           <span class="ip"><input class="search" id="bq" placeholder="Speler vastzetten" autocomplete="off">
             <button class="clrx" id="bqClr" hidden title="Zoekterm wissen">×</button></span>
@@ -1690,6 +1714,11 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
             <button class="clrx" id="aqClr" hidden title="Zoekterm wissen">×</button></span>
           <button class="btn" id="btnActImport"><span class="hideM">Cijfers importeren</span><span class="showM">Import</span></button>
         </div>
+        <div class="row ficRow">
+          <button class="toggleSw" data-fic="act" id="fic_act" aria-pressed="false"></button>
+          <label class="ficL" for="fic_act">Ronde 1 t/m 5 fictief meetellen</label>
+          <span class="note ficN" style="padding:0"></span>
+        </div>
         <div class="row" id="aClub" role="group" aria-label="Clubs"></div>
         <div class="row" id="aPos" role="group" aria-label="Positie"></div>
         <div class="row">
@@ -1754,6 +1783,11 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
     <button class="btn danger" id="noteDlgDel">Verwijderen</button>
     <button class="btn" id="noteDlgCancel">Annuleren</button>
   </div>
+</div></dialog>
+
+<dialog id="syncDlg"><div class="db">
+  <h2 style="margin:0 0 9px;font-size:16px;font-weight:600">Synchroniseren</h2>
+  <div class="syncBody" id="syncBody"></div>
 </div></dialog>
 
 <div class="saving" id="toast">Opgeslagen</div>
@@ -1866,7 +1900,7 @@ const PLAYERS=document.getElementById('pooldata').textContent.trim().split('\n')
 const CLUBS=[...new Set(PLAYERS.map(p=>p.club))].sort((a,b)=>a.localeCompare(b,'nl'));
 
 const newTeam=naam=>({id:'t'+Date.now()+Math.floor(Math.random()*999),naam,form:'442',squad:[]});
-let S={on:{},notes:{},teams:[newTeam('Opstelling 1')],active:null,clubs:{},xp:{},theme:'',
+let S={ts:{},fic:{},on:{},notes:{},teams:[newTeam('Opstelling 1')],active:null,clubs:{},xp:{},theme:'',
   ownership:{"asOf":"tot en met ronde 6","totalTeams":349,"totalSlots":3839,"players":{"Feyenoord|Gjivai Zechiel":195,"Telstar|Ronald Jr. Koeman":160,"FC Twente|Bart van Rooij":151,"PSV|Guus Til":129,"Fortuna|Mohamed Ihattaren":128,"Groningen|Thom van Bergen":127,"NEC|Tjaronn Chery":116,"AZ|Ro-Zangelo Daal":109,"Ajax|Tolu Arokodare":100,"Excelsior|Jan Plug":96,"PSV|Ruben van Bommel":91,"Go Ahead|Soren Tengstedt":84,"AZ|Mateo Chavez":79,"Go Ahead|Julius Dirksen":70,"Feyenoord|Luciano Valente":70,"Go Ahead|Mathis Suray":68,"Ajax|Davy Klaassen":62,"PEC|Simon Graves":60,"PSV|Sergino Dest":57,"Cambuur|Rafik El Arguioui":57,"AZ|Mexx Meerdink":55,"FC Twente|Ruud Nijstad":53,"Ajax|Julian Brandt":52,"Sparta|Marvin Young":51,"Excelsior|Simon Janssen":49,"Groningen|Thijmen Blokzijl":42,"Excelsior|Stijn van Gassel":41,"Fortuna|Mattijs Branderhorst":39,"Sparta|Milan Zonneveld":35,"Fortuna|Lequincio Zeefuik":33,"Feyenoord|Anis Hadj Moussa":33,"PEC|Sherel Floranus":31,"FC Utrecht|Artem Stepanov":31,"AZ|Lewis Schouten":30,"NEC|Darko Nejasmic":28,"ADO|Kilian Nikiema":28,"Ajax|Youri Baas":27,"Ajax|Anton Gaaei":27,"NEC|Perr Schuurs":26,"Excelsior|Irakli Yegoian":26,"PEC|Olivier Aertssen":24,"AZ|Elijah Dijkstra":24,"PEC|Koen Kostons":24,"SC Heerenveen|Maas Willemsen":23,"FC Twente|Robin Propper":22,"Groningen|David van der Werff":21,"Telstar|Abdelnour Soualhia":21,"FC Twente|Wout Weghorst":20,"SC Heerenveen|Ringo Meerveld":20,"PSV|Ricardo Pepi":20,"Go Ahead|Victor Edvardsen":20,"Willem II|Nathan Tjoe-A-On":19,"Go Ahead|Kjetil Haug":19,"ADO|Othniel Raterink":19,"PEC|Nick Viergever":18,"SC Heerenveen|Oliver Braude":18,"NEC|Tobias Storm":18,"FC Utrecht|Dani de Wit":17,"FC Twente|Ramiz Zerrouki":17,"Excelsior|David Garden":17,"PSV|Lutsharel Geertruida":16,"PSV|Ivan Perisic":16,"Feyenoord|Jeremiah St. Juste":15,"SC Heerenveen|Dylan Vente":15,"FC Utrecht|Matisse Didden":15,"SC Heerenveen|Vasilios Zagaritis":14,"Ajax|Caio Henrique":14,"Sparta|Bas Kuipers":13,"SC Heerenveen|Jacob Trenskow":12,"Fortuna|Shiloh 't Zand":11,"Willem II|Hidde ter Avest":10,"FC Twente|Lars Unnerstall":10,"Go Ahead|Dean James":10,"Excelsior|Casper Widell":10,"FC Twente|Daouda Weidmann":10,"Willem II|Finn Stam":10,"Telstar|Marvin Peersman":9,"ADO|Sekou Sylla":9,"Excelsior|Noah Naujoks":9,"Fortuna|Nick de Groot":9,"Ajax|Steven Berghuis":8,"Fortuna|Ivo Pinto":8,"AZ|Dave Kwakman":8,"Groningen|Brynjolfur Andersen Willumsson":8,"AZ|Jari de Busser":8,"NEC|Deveron Fonville":8,"NEC|Philippe Sandler":7,"Go Ahead|Joris Kramer":7,"FC Twente|Max Bruns":7,"AZ|Peer Koopmeiners":7,"Feyenoord|Givairo Read":7,"NEC|Gonzalo Crettaz":7,"FC Twente|Marko Pjaca":7,"Ajax|Abdellah Ouazane":7,"Ajax|Daley Blind":6,"Sparta|Michael Brouwer":6,"PSV|Mauro Junior":6,"SC Heerenveen|Sam Kersten":6,"Fortuna|Jasper Dahlhaus":6,"SC Heerenveen|Mees Hilgers":6,"Groningen|Tygo Land":6,"NEC|Adam Tahaui":6,"ADO|Milan Hokke":6,"ADO|Evan Rottier":6,"Excelsior|Eric da Silva Moreira":6,"FC Utrecht|Siebe Horemans":5,"PEC|Jasper Schendelaar":5,"Sparta|Julian Baas":5,"Cambuur|Thijs Jansen":5,"Sparta|Isaac Babadi":5,"FC Twente|Sondre Orjasaeter":5,"NEC|Noe Lebreton":5,"Ajax|Marc ter Stegen":5,"Telstar|Sem Valk":5,"Sparta|Bruno Martins Indi":4,"NEC|Bram Nuytinck":4,"NEC|Bryan Linssen":4,"Feyenoord|Sem Steijn":4,"FC Utrecht|Arthur Zagre":4,"PEC|Damian van der Haar":4,"FC Utrecht|Niklas Vesterlund":4,"AZ|Kees Smit":4,"Willem II|Devin Haen":4,"SC Heerenveen|Bernt Klaverboer":4,"Willem II|Uriel van Aalst":4,"Fortuna|Justin Hubner":4,"Sparta|Nick Verschuren":4,"Feyenoord|Nacho Ferri":4,"Ajax|Marcos Leonardo":4,"Groningen|Elvis van der Laan":4,"Sparta|Mitchell van Bergen":3,"NEC|Kaj Sierhuis":3,"Groningen|Etienne Vaessen":3,"PSV|Sven Mijnans":3,"FC Twente|Daan Rots":3,"PEC|Thijs Oosting":3,"AZ|Mees de Wit":3,"Excelsior|Rick Meissen":3,"PEC|Ibrahim Cissoko":3,"AZ|Wouter Goes":3,"FC Utrecht|Yoann Cathline":3,"FC Twente|Kristian Hlynsson":3,"Groningen|Wouter Prins":3,"Ajax|Oscar Gloukh":3,"Feyenoord|Shaqueel van Persie":3,"Ajax|Thilo Kehrer":3,"Sparta|Jens Toornstra":2,"AZ|Jordy Clasie":2,"ADO|Daryl van Mieghem":2,"Sparta|Filip Bednarek":2,"Telstar|Jeff Hardeveld":2,"AZ|Calvin Stengs":2,"Groningen|Marco Rente":2,"Cambuur|Jamal Amofa":2,"FC Utrecht|Davy van den Berg":2,"FC Utrecht|Vasilios Barkas":2,"Groningen|Jorg Schreuders":2,"FC Twente|Younes Taha":2,"Excelsior|Lennard Hartjes":2,"Telstar|Nils Rossen":2,"SC Heerenveen|Mats Egbring":2,"PSV|Esmir Bajraktarevic":2,"Telstar|Gerald Alders":2,"Ajax|Jorthy Mokio":2,"Feyenoord|Oussama Targhalline":2,"Willem II|Jaden Slory":2,"Feyenoord|Tsuyoshi Watanabe":2,"PSV|Noah Fernandez":2,"Go Ahead|Stefan Sigurdarson":2,"Feyenoord|Mika Marmol":2,"Fortuna|Siebe Wylin":2,"ADO|Pascal Mulder":2,"ADO|Nigel Thomas":2,"NEC|Clement Bischoff":2,"Cambuur|Ismael Baouf":2,"NEC|Almugera Kabar":2,"Ajax|Viktor Tsygankov":2,"Ajax|Simon Adingra":2,"NEC|Dusan Tadic":1,"FC Twente|Remko Pasveer":1,"PEC|Ryan Thomas":1,"AZ|Wesley Hoedt":1,"Ajax|Sofyan Amrabat":1,"Fortuna|Kristoffer Peterson":1,"Feyenoord|Bart Nieuwkoop":1,"NEC|Jamiro Monteiro":1,"Groningen|Oskar Zawada":1,"Willem II|Justin Hoogma":1,"PSV|Armando Obispo":1,"Go Ahead|Evert Linthorst":1,"Willem II|Alessandro Ciranni":1,"AZ|Jizz Hornkamp":1,"Go Ahead|Melle Meulensteen":1,"Fortuna|Ole Romeny":1,"Cambuur|Jorn Berkhout":1,"SC Heerenveen|Dirk Proper":1,"Go Ahead|Gerrit Nauber":1,"Fortuna|Rodrigo Guth":1,"Feyenoord|Reiss Nelson":1,"Telstar|Gabi Caschili":1,"Willem II|Calvin Twigt":1,"NEC|Ahmetcan Kaplan":1,"Telstar|Patrick Brouwer":1,"Cambuur|Billy van Duijl":1,"PEC|Tijs Velthuis":1,"AZ|Denso Kasius":1,"PSV|Kodai Sano":1,"Go Ahead|Giovanni van Zwam":1,"Sparta|Shunsuke Mito":1,"Sparta|Mohamed Oukhattou":1,"PEC|Dylan Ruward":1,"Groningen|Tika de Jonge":1,"Fortuna|Baran Yilmaz":1,"Willem II|Jens Mathijsen":1,"FC Twente|Aske Adelgaard":1,"AZ|Ayoub Oufkir":1,"PSV|Adamo Nagalo":1,"Fortuna|Edouard Michut":1,"Ajax|Lucas Rosa":1,"Excelsior|Aymen Sliti":1,"Willem II|Per van Loon":1,"PSV|Matej Kovar":1,"NEC|Sam de Laat":1,"Fortuna|Moussa Gbemou":1,"Sparta|Lushendry Martes":1,"Sparta|Cedric Hatenboer":1,"FC Utrecht|Angel Alarcon":1,"Excelsior|Guilliano Cairo":1,"Cambuur|Morgan Costarelli":1,"Excelsior|Kasey Bos":1,"ADO|Dani van Loenen":1,"FC Utrecht|Kevin Paredes":1,"ADO|Niclas Thiede":1,"ADO|Finn de Bruin":1,"Groningen|Mark Csinger":1,"Feyenoord|Javi Lopez":1,"ADO|Jonas Jensen-Abbew":1,"Willem II|Maxime Delanghe":1},"clubs":{"PSV":347,"Feyenoord":340,"AZ":339,"Ajax":327,"FC Twente":312,"Go Ahead":284,"Excelsior":262,"Fortuna":246,"NEC":240,"Groningen":221,"Telstar":203,"PEC":175,"Sparta":134,"SC Heerenveen":121,"FC Utrecht":86,"ADO":78,"Cambuur":69,"Willem II":55}},
   actual:{"asOf":"tot en met ronde 6","players":{"Sparta|Jens Toornstra":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Tjaronn Chery":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Daley Blind":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PEC|Nick Viergever":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Jordy Clasie":{"m":1,"tp":1,"cs":0,"g":1,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Dusan Tadic":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Sparta|Bruno Martins Indi":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Remko Pasveer":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Bram Nuytinck":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Steven Berghuis":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Bryan Linssen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"ADO|Daryl van Mieghem":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Mattijs Branderhorst":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Davy Klaassen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PEC|Ryan Thomas":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Wesley Hoedt":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Wout Weghorst":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Telstar|Marvin Peersman":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Sparta|Filip Bednarek":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Sparta|Bas Kuipers":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Robin Propper":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Telstar|Jeff Hardeveld":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Sofyan Amrabat":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Kristoffer Peterson":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Feyenoord|Bart Nieuwkoop":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Willem II|Hidde ter Avest":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Sparta|Michael Brouwer":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Feyenoord|Jeremiah St. Juste":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Jamiro Monteiro":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Sparta|Mitchell van Bergen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Groningen|Oskar Zawada":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Willem II|Justin Hoogma":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Philippe Sandler":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PEC|Sherel Floranus":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PSV|Guus Til":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Calvin Stengs":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PSV|Mauro Junior":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Lars Unnerstall":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"SC Heerenveen|Dylan Vente":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Utrecht|Dani de Wit":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PSV|Armando Obispo":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Go Ahead|Evert Linthorst":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Perr Schuurs":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Willem II|Alessandro Ciranni":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Kaj Sierhuis":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Utrecht|Siebe Horemans":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Jizz Hornkamp":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Excelsior|Simon Janssen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Feyenoord|Sem Steijn":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PSV|Lutsharel Geertruida":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Mohamed Ihattaren":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"SC Heerenveen|Sam Kersten":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Groningen|Etienne Vaessen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Go Ahead|Melle Meulensteen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PEC|Jasper Schendelaar":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PSV|Sergino Dest":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Go Ahead|Joris Kramer":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Groningen|Marco Rente":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Jasper Dahlhaus":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Ramiz Zerrouki":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Cambuur|Jamal Amofa":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PSV|Sven Mijnans":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Ole Romeny":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"SC Heerenveen|Mees Hilgers":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Daan Rots":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PEC|Thijs Oosting":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Max Bruns":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Cambuur|Jorn Berkhout":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Peer Koopmeiners":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Utrecht|Arthur Zagre":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Bart van Rooij":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"SC Heerenveen|Dirk Proper":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Go Ahead|Gerrit Nauber":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Mees de Wit":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Rodrigo Guth":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Ivo Pinto":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Utrecht|Davy van den Berg":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Feyenoord|Reiss Nelson":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"SC Heerenveen|Ringo Meerveld":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Telstar|Gabi Caschili":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"ADO|Sekou Sylla":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Excelsior|Rick Meissen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PEC|Ibrahim Cissoko":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Utrecht|Vasilios Barkas":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Excelsior|Stijn van Gassel":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Willem II|Nathan Tjoe-A-On":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Sparta|Julian Baas":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Go Ahead|Julius Dirksen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Go Ahead|Dean James":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Willem II|Calvin Twigt":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Lequincio Zeefuik":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Cambuur|Thijs Jansen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Ahmetcan Kaplan":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Telstar|Patrick Brouwer":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PSV|Ricardo Pepi":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Feyenoord|Luciano Valente":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Youri Baas":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Excelsior|Noah Naujoks":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Groningen|Thijmen Blokzijl":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Groningen|Thom van Bergen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Wouter Goes":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Feyenoord|Givairo Read":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Mexx Meerdink":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Groningen|Jorg Schreuders":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Cambuur|Billy van Duijl":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Lewis Schouten":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PSV|Ruben van Bommel":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Excelsior|Irakli Yegoian":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Younes Taha":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Go Ahead|Victor Edvardsen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PEC|Tijs Velthuis":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Denso Kasius":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Excelsior|Lennard Hartjes":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Excelsior|Casper Widell":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Sparta|Isaac Babadi":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Groningen|Tygo Land":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PSV|Kodai Sano":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Anton Gaaei":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Utrecht|Yoann Cathline":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Daouda Weidmann":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Feyenoord|Gjivai Zechiel":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Telstar|Nils Rossen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Dave Kwakman":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"SC Heerenveen|Oliver Braude":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Kristian Hlynsson":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"SC Heerenveen|Mats Egbring":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Go Ahead|Giovanni van Zwam":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PEC|Damian van der Haar":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Sparta|Shunsuke Mito":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Go Ahead|Soren Tengstedt":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Utrecht|Niklas Vesterlund":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Feyenoord|Anis Hadj Moussa":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Willem II|Finn Stam":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Sparta|Mohamed Oukhattou":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Kees Smit":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Utrecht|Matisse Didden":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Go Ahead|Mathis Suray":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PEC|Dylan Ruward":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Shiloh 't Zand":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"SC Heerenveen|Vasilios Zagaritis":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Groningen|Brynjolfur Andersen Willumsson":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Willem II|Devin Haen":{"m":1,"tp":1,"cs":0,"g":1,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Groningen|Wouter Prins":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Groningen|Tika de Jonge":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Baran Yilmaz":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"SC Heerenveen|Bernt Klaverboer":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"SC Heerenveen|Jacob Trenskow":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Willem II|Jens Mathijsen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Aske Adelgaard":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Jari de Busser":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PEC|Simon Graves":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PEC|Olivier Aertssen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Ayoub Oufkir":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PSV|Adamo Nagalo":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Sparta|Marvin Young":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PSV|Ivan Perisic":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Edouard Michut":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Ro-Zangelo Daal":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Groningen|David van der Werff":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PSV|Esmir Bajraktarevic":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Telstar|Gerald Alders":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Lucas Rosa":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Jorthy Mokio":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Feyenoord|Oussama Targhalline":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Excelsior|Aymen Sliti":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Elijah Dijkstra":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Excelsior|Jan Plug":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Willem II|Uriel van Aalst":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Willem II|Per van Loon":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"AZ|Mateo Chavez":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Sparta|Milan Zonneveld":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"SC Heerenveen|Maas Willemsen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Gonzalo Crettaz":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PSV|Matej Kovar":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PEC|Koen Kostons":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Willem II|Jaden Slory":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Telstar|Ronald Jr. Koeman":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Feyenoord|Tsuyoshi Watanabe":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Justin Hubner":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Oscar Gloukh":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Sam de Laat":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Sparta|Nick Verschuren":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Sondre Orjasaeter":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Noe Lebreton":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Darko Nejasmic":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Deveron Fonville":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Marko Pjaca":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Moussa Gbemou":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"PSV|Noah Fernandez":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Twente|Ruud Nijstad":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Feyenoord|Shaqueel van Persie":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Sparta|Lushendry Martes":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Sparta|Cedric Hatenboer":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Utrecht|Angel Alarcon":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Utrecht|Artem Stepanov":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Go Ahead|Stefan Sigurdarson":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Excelsior|Guilliano Cairo":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Cambuur|Rafik El Arguioui":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Cambuur|Morgan Costarelli":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Go Ahead|Kjetil Haug":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Excelsior|Kasey Bos":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"ADO|Dani van Loenen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Tobias Storm":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Feyenoord|Mika Marmol":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"FC Utrecht|Kevin Paredes":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Adam Tahaui":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Excelsior|David Garden":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Siebe Wylin":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"ADO|Niclas Thiede":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Telstar|Abdelnour Soualhia":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Feyenoord|Nacho Ferri":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Caio Henrique":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Fortuna|Nick de Groot":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Marcos Leonardo":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"ADO|Kilian Nikiema":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"ADO|Pascal Mulder":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"ADO|Milan Hokke":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"ADO|Evan Rottier":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"ADO|Finn de Bruin":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"ADO|Nigel Thomas":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Clement Bischoff":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Groningen|Elvis van der Laan":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Cambuur|Ismael Baouf":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Tolu Arokodare":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Julian Brandt":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Marc ter Stegen":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Abdellah Ouazane":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"ADO|Othniel Raterink":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Groningen|Mark Csinger":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"NEC|Almugera Kabar":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Feyenoord|Javi Lopez":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Telstar|Sem Valk":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Excelsior|Eric da Silva Moreira":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"ADO|Jonas Jensen-Abbew":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Viktor Tsygankov":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Willem II|Maxime Delanghe":{"m":1,"tp":1,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Thilo Kehrer":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1},"Ajax|Simon Adingra":{"m":0,"tp":0,"cs":0,"g":0,"y":0,"y2":0,"r":0,"og":0,"ps":0,"pm":0,"tpm":1,"csm":1}}},
   history:[{"date":"2026-09-13","asOf":"tot en met ronde 6","totalTeams":349,"teams":[{"lineupId":5485,"naam":"FC Sportfreunden","rank":50,"punten":2},{"lineupId":5486,"naam":"Prive","rank":50,"punten":2}]}]};
@@ -1891,7 +1925,16 @@ const store={
   }
 };
 let tmr=null;
+/* Onderdelen die tussen apparaten meegaan. Per onderdeel onthouden we wanneer het voor het laatst
+   is aangepast, zodat bij het samenvoegen steeds de nieuwste versie wint. Thema blijft per apparaat. */
+const SYNC_KEYS=['on','notes','xp','clubs','teams','active','swp','sw','best','fic'];
+let SNAP={};
+const snap=()=>{SYNC_KEYS.forEach(k=>SNAP[k]=JSON.stringify(S[k]));};
+function stamp(){
+  SYNC_KEYS.forEach(k=>{const j=JSON.stringify(S[k]);if(j!==SNAP[k]){SNAP[k]=j;S.ts[k]=Date.now();}});
+}
 function save(){
+  stamp();syncSoon();
   clearTimeout(tmr);
   tmr=setTimeout(async()=>{
     tmr=null;
@@ -1907,7 +1950,7 @@ addEventListener('pagehide',()=>{if(tmr){clearTimeout(tmr);tmr=null;store.set(KE
 /* Aangepast in een ander tabblad: overnemen, anders overschrijven de tabbladen elkaar. */
 addEventListener('storage',e=>{
   if(e.key!==KEY||!e.newValue||tmr)return;
-  try{const {ownership,actual,history,...d}=JSON.parse(e.newValue);adopt(d);applyTheme();renderPage();}catch(err){}
+  try{const {ownership,actual,history,...d}=JSON.parse(e.newValue);adopt(d);S.ts=d.ts||{};snap();applyTheme();renderPage();}catch(err){}
 });
 function adopt(d){
   if(d.on)S.on=d.on;
@@ -1923,6 +1966,9 @@ function adopt(d){
   if(d.actual)S.actual=d.actual;
   if(d.swp&&typeof d.swp==='object')S.swp=d.swp;
   if(d.sw&&typeof d.sw==='object'){S.sw=d.sw;swRestore(d.sw);}
+  if(d.best&&typeof d.best==='object'){S.best=d.best;bestRestore(d.best);}
+  if(d.fic&&typeof d.fic==='object')S.fic=d.fic;
+  else if(d.sw&&d.sw.early)S.fic={...S.fic,swap:true};
   if(Array.isArray(d.history))S.history=d.history;
   if(Array.isArray(d.teams)&&d.teams.length){
     S.teams=d.teams;
@@ -1931,7 +1977,7 @@ function adopt(d){
     const t=newTeam('Opstelling 1');t.squad=d.squad;t.form=d.form||'442';S.teams=[t];S.active=t.id;
   }
 }
-async function load(){const v=await store.get(KEY);if(!v)return;try{adopt(JSON.parse(v));}catch(e){}}
+async function load(){const v=await store.get(KEY);if(v)try{const d=JSON.parse(v);adopt(d);S.ts=d.ts||{};}catch(e){}snap();}
 
 /* ---------- afgeleid ---------- */
 const byId=id=>PLAYERS.find(p=>p.id===id);
@@ -1963,6 +2009,28 @@ function actualOf(p){
   if(!x)return null;
   return scoreCalc(x,p.pos);
 }
+/* Ronde 1 t/m 5 tellen bij Superteam niet mee, maar zijn per pagina fictief aan te zetten (S.fic). */
+let EARLY=null;
+const ficOn=k=>!!EARLY&&!!S.fic[k];
+const earlyOf=p=>{const x=EARLY&&EARLY.players[p.id];return x?scoreCalc(x,p.pos):0;};
+function actualX(p,k){
+  const x=S.actual&&S.actual.players&&S.actual.players[p.id],e=ficOn(k)&&EARLY.players[p.id];
+  if(!e)return x||null;
+  const o={};XF.forEach(f=>{o[f]=(x&&+x[f]||0)+(+e[f]||0);});return o;
+}
+const actualFic=(p,k)=>{const x=actualX(p,k);return x?scoreCalc(x,p.pos):null;};
+const asOfTxt=k=>{const a=(S.actual&&S.actual.asOf)||'';return ficOn(k)?a.replace(/ronde 6 t\/m/,'ronde 1 t/m')+' (1 t/m 5 fictief)':a;};
+function renderFic(){
+  document.querySelectorAll('[data-fic]').forEach(b=>{
+    b.disabled=!EARLY;b.setAttribute('aria-pressed',ficOn(b.dataset.fic));
+    b.parentElement.querySelector('.ficN').textContent=EARLY?'Tellen bij Superteam niet mee. Nagerekend met ESPN, een puntje verschil kan.':'De cijfers van deze rondes zijn nog niet binnen.';
+  });
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-fic]');if(!b||b.disabled)return;
+  S.fic={...S.fic,[b.dataset.fic]:!S.fic[b.dataset.fic]};save();renderPage();
+  if(b.dataset.fic==='best'&&document.querySelector('#bestOut .bres'))document.getElementById('btnSolve').click();
+});
 const teamXp=t=>t.squad.map(byId).filter(Boolean).reduce((a,p)=>a+(xpOf(p)||0),0);
 
 function canAdd(p){
@@ -2653,17 +2721,17 @@ function actFiltered(){
     if(A.q&&!p.naam.toLowerCase().includes(A.q))return false;
     if(A.club.size&&!A.club.has(p.club))return false;
     if(A.pos.size&&!A.pos.has(p.pos))return false;
-    if(A.hideEmpty&&!(S.actual&&S.actual.players&&S.actual.players[p.id]))return false;
+    if(A.hideEmpty&&!actualX(p,'act'))return false;
     return true;
   });
   const d=A.dir,an=(a,b)=>a.an.localeCompare(b.an,'nl');
   r.sort((a,b)=>{
     if(A.key==='naam'){const v=an(a,b);return v?v*d:a.club.localeCompare(b.club,'nl');}
     let va,vb;
-    if(A.key==='total'){va=actualOf(a);vb=actualOf(b);}
+    if(A.key==='total'){va=actualFic(a,'act');vb=actualFic(b,'act');}
     else{
-      const xa=S.actual&&S.actual.players&&S.actual.players[a.id];
-      const xb=S.actual&&S.actual.players&&S.actual.players[b.id];
+      const xa=actualX(a,'act');
+      const xb=actualX(b,'act');
       va=xa?(+xa[A.key]||0):null;
       vb=xb?(+xb[A.key]||0):null;
     }
@@ -2685,13 +2753,13 @@ function renderActHead(){
 }
 function renderActList(){
   renderActHead();
-  document.getElementById('actAsOf').textContent=(S.actual&&S.actual.asOf)?'('+S.actual.asOf+')':'(nog niet geïmporteerd)';
+  document.getElementById('actAsOf').textContent=asOfTxt('act')||'nog niet geïmporteerd';
   const r=actFiltered(),L=document.getElementById('aList');
   document.getElementById('actCnt').textContent=r.length+' van '+PLAYERS.length;
   document.getElementById('aqClr').hidden=!A.q;
   if(!r.length){L.innerHTML='<p class="empty">Geen spelers voldoen aan deze filters.</p>';return;}
   L.innerHTML=r.map(p=>{
-    const x=(S.actual&&S.actual.players&&S.actual.players[p.id])||{},v=actualOf(p);
+    const x=actualX(p,'act')||{},v=actualFic(p,'act');
     return `<div class="xr">
       <span class="who">${shirt(p.club)}${posb(p.pos)}<b title="${esc(p.naam)}">${esc(p.naam)}</b>${nameb(p)}</span>
       ${XCOL.map(c=>{const ok=useable(c.k,p.pos);
@@ -2763,8 +2831,8 @@ function renderHistory(){
 }
 
 /* ---------- beste opstellingen ---------- */
-let B={onlyOn:true,metric:'xp',force:new Set(),fclub:new Set(),excl:new Set(),q:'',xq:''};
-const pointsOf=p=>B.metric==='actual'?actualOf(p):xpOf(p);
+let B={onlyOn:true,metric:'xp',n:10,force:new Set(),fclub:new Set(),excl:new Set(),q:'',xq:''};
+const pointsOf=p=>B.metric==='actual'?actualFic(p,'best'):xpOf(p);
 let CF={key:'sc',dir:-1};
 
 function solveForm(cands,need,K,budget,must){
@@ -2802,7 +2870,22 @@ function solveForm(cands,need,K,budget,must){
   return out;
 }
 
+function bestSave(){
+  const d={onlyOn:B.onlyOn,metric:B.metric,n:B.n,force:[...B.force],excl:[...B.excl],fclub:[...B.fclub]};
+  if(JSON.stringify(d)===JSON.stringify(S.best||{onlyOn:true,metric:'xp',n:10,force:[],excl:[],fclub:[]}))return;
+  S.best=d;save();
+}
+function bestRestore(d){
+  const set=(l,ok)=>new Set((Array.isArray(l)?l:[]).filter(ok));
+  B.onlyOn=d.onlyOn!==false;B.metric=d.metric==='actual'?'actual':'xp';B.n=Math.max(1,Math.min(50,+d.n||10));
+  B.force=set(d.force,byId);B.excl=set(d.excl,byId);B.fclub=set(d.fclub,c=>CLUBS.includes(c));
+}
 function renderForce(){
+  document.querySelectorAll('#bMk [data-bmk]').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.bmk==='on')===B.onlyOn));
+  document.querySelectorAll('#bMetric [data-bmetric]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bmetric===B.metric));
+  document.getElementById('bFic').hidden=B.metric!=='actual';
+  const bn=document.getElementById('bN');if(document.activeElement!==bn)bn.value=B.n;
+  bestSave();
   const wrap=document.getElementById('bForce');
   wrap.innerHTML=[...B.force].map(id=>{const p=byId(id);if(!p)return '';
     return `<button class="chip" data-unforce="${esc(id)}" aria-pressed="true"
@@ -2856,7 +2939,7 @@ function runSolve(){
     out.innerHTML='<p class="empty">Je zet meer dan 11 spelers en clubs vast. Dat past niet in een elftal.</p>';return;}
   for(const c of must)if(!cands.some(p=>p.club===c)){
     out.innerHTML=`<p class="empty">${esc(c)} staat vast, maar heeft geen enkele speler met cijfers in je selectie.</p>`;return;}
-  const K=Math.max(1,Math.min(50,+document.getElementById('bN').value||10));
+  const K=B.n;
   let res=[];
   for(const f of ['442','433']){
     const need={...FORMS[f]};
@@ -2928,7 +3011,8 @@ document.getElementById('bClub').addEventListener('click',e=>{
   const b=e.target.closest('[data-fclub]');if(!b||b.disabled)return;
   const c=b.dataset.fclub;
   B.fclub.has(c)?B.fclub.delete(c):B.fclub.add(c);
-  b.setAttribute('aria-pressed',B.fclub.has(c));});
+  b.setAttribute('aria-pressed',B.fclub.has(c));bestSave();});
+document.getElementById('bN').addEventListener('input',e=>{B.n=Math.max(1,Math.min(50,Math.round(+e.target.value)||10));bestSave();});
 document.getElementById('bForce').addEventListener('click',e=>{
   const b=e.target.closest('[data-unforce]');if(!b)return;
   B.force.delete(b.dataset.unforce);renderForce();});
@@ -2941,7 +3025,7 @@ document.getElementById('bestOut').addEventListener('click',e=>{
   const b=e.target.closest('[data-save]');if(!b)return;
   const res=JSON.parse(document.getElementById('bestOut').dataset.res||'[]');
   const r=res[+b.dataset.save];if(!r)return;
-  const t=newTeam('Top '+(+b.dataset.save+1)+' · '+fmt1(r.x)+' xP');
+  const t=newTeam('Top '+(+b.dataset.save+1)+' · '+fmt1(r.x)+(B.metric==='actual'?' pt'+(ficOn('best')?' fictief':''):' xP'));
   t.form=r.form;t.squad=r.p.slice();
   S.teams.push(t);S.active=t.id;save();render();
   b.textContent='Opgeslagen';
@@ -2985,7 +3069,7 @@ function showPage(){
   document.getElementById('tbTitle').textContent=PAGES[v].t;
   document.title=PAGES[v].t+' · Superteam';
 }
-const renderPage=()=>PAGES[pageOf()].r();
+const renderPage=()=>{PAGES[pageOf()].r();renderFic();};
 function nav(v){location.hash=PAGES[v].slug;}
 addEventListener('hashchange',()=>{showPage();closeMenu();window.scrollTo(0,0);renderPage();});
 const sideNav=document.getElementById('sideNav'),scrim=document.getElementById('scrim'),menuBtn=document.getElementById('menuBtn');
@@ -3001,13 +3085,11 @@ showPage();
 document.getElementById('bMk').addEventListener('click',e=>{
   const b=e.target.closest('[data-bmk]');if(!b)return;
   B.onlyOn=b.dataset.bmk==='on';
-  document.querySelectorAll('#bMk [data-bmk]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bmk===b.dataset.bmk));
   renderForce();
 });
 document.getElementById('bMetric').addEventListener('click',e=>{
   const b=e.target.closest('[data-bmetric]');if(!b)return;
   B.metric=b.dataset.bmetric;
-  document.querySelectorAll('#bMetric [data-bmetric]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bmetric===b.dataset.bmetric));
   renderForce();
 });
 const tp=document.getElementById('tabPool'),ts=document.getElementById('tabSquad');
@@ -3111,23 +3193,21 @@ function swapSearch(squad,cands,ptsOf,opt){
   return res;
 }
 let MINE=null;
-let EARLY=null; /* punten uit speelronde 1 t/m 5, die bij Superteam niet meetellen */
-const SW={team:null,early:false,open:null,pq:'',gres:[],
+const SW={team:null,open:null,pq:'',gres:[],
   g:{max:3,onlyOn:false,n:10,force:new Set(),excl:new Set(),fclub:new Set(),xclub:new Set(),q:'',xq:''}};
 function swSave(){
   const G=SW.g;
-  S.sw={team:SW.team,early:SW.early,max:G.max,onlyOn:G.onlyOn,n:G.n,
+  S.sw={team:SW.team,max:G.max,onlyOn:G.onlyOn,n:G.n,
     force:[...G.force],excl:[...G.excl],fclub:[...G.fclub],xclub:[...G.xclub]};
   save();
 }
 function swRestore(d){
   const G=SW.g,set=(l,ok)=>new Set((Array.isArray(l)?l:[]).filter(ok)),club=c=>CLUBS.includes(c);
-  SW.team=d.team||null;SW.early=!!d.early;
+  SW.team=d.team||null;
   G.max=[1,2,3].includes(d.max)?d.max:3;G.onlyOn=!!d.onlyOn;G.n=Math.max(1,Math.min(50,+d.n||10));
   G.force=set(d.force,byId);G.excl=set(d.excl,byId);G.fclub=set(d.fclub,club);G.xclub=set(d.xclub,club);
 }
-const earlyOn=()=>SW.early&&!!EARLY;
-const earlyOf=p=>{const x=EARLY&&EARLY.players[p.id];return x?scoreCalc(x,p.pos):0;};
+const earlyOn=()=>ficOn('swap');
 /* Terugval zolang data.json nog geen 'mine' heeft: eigen elftallen herkennen uit 'squads'. */
 function mineFromSquads(sq){
   if(!sq||!sq.teams)return null;
@@ -3143,8 +3223,8 @@ function mineFromSquads(sq){
     return {lineupId:id,naam:t.n,players:ids};
   }).filter(Boolean);
 }
-const swPts=p=>(actualOf(p)??0)+(earlyOn()?earlyOf(p):0);
-const swHas=p=>actualOf(p)!==null||(earlyOn()&&!!EARLY.players[p.id]);
+const swPts=p=>actualFic(p,'swap')??0;
+const swHas=p=>actualX(p,'swap')!==null;
 const fl=f=>f==='433'?'4-3-3':'4-4-2';
 const formOf=ps=>Object.keys(FORMS).find(f=>'KVMA'.split('').every(k=>FORMS[f][k]===ps.filter(p=>p.pos===k).length))||null;
 function swPerson(p,cls,extra){
@@ -3306,20 +3386,17 @@ function runGen(){
 }
 function renderSwaps(){
   const all=!!(S.actual&&S.actual.allPlayers),warn=document.getElementById('swWarn');
-  document.getElementById('swAsOf').textContent=S.actual&&S.actual.asOf?S.actual.asOf+(earlyOn()?', plus speelronde 1 t/m 5':''):'';
+  document.getElementById('swAsOf').textContent=asOfTxt('swap');
   warn.hidden=all;
   warn.textContent=all?'':'Let op: nog alleen punten van spelers die in minstens één team van de poule staan. Na de eerstvolgende controle telt de hele competitie mee.';
   const t=swTeam();
   document.getElementById('swTeam').innerHTML=(MINE||[]).map(x=>
     `<button class="chip" data-team="${x.lineupId}" aria-pressed="${t&&x.lineupId===t.lineupId}">${esc(x.naam)}</button>`).join('');
-  const eb=document.getElementById('swEarly');eb.disabled=!EARLY;eb.setAttribute('aria-pressed',earlyOn());
-  document.getElementById('swEarlyN').textContent=EARLY?'Die tellen bij Superteam niet mee. Nagerekend met cijfers van ESPN, een puntje verschil kan.':'De cijfers van deze rondes zijn nog niet binnen.';
   document.getElementById('gN').value=SW.g.n;
   renderPuzzle();renderGenCtl();runGen();
 }
 document.getElementById('swTeam').addEventListener('click',e=>{
   const b=e.target.closest('[data-team]');if(!b)return;SW.team=+b.dataset.team;SW.open=null;swSave();renderSwaps();});
-document.getElementById('swEarly').onclick=()=>{SW.early=!SW.early;swSave();renderSwaps();};
 document.getElementById('gMax').addEventListener('click',e=>{
   const b=e.target.closest('[data-gmax]');if(!b)return;SW.g.max=+b.dataset.gmax;swSave();renderGenCtl();runGen();});
 document.getElementById('gMk').addEventListener('click',e=>{
@@ -3366,6 +3443,13 @@ function lvChip(m){
   if(m.st==='done')return '<span class="lvChip done">Voorlopig</span>';
   return `<span class="lvChip">${m.d?esc(lvWhen(m.d)):'Nog te spelen'}</span>`;
 }
+/* Met ronde 1 t/m 5 erbij: vergelijkt de echte plek (or, o) met de fictieve (r, l). */
+function liveRows(){
+  if(!ficOn('live'))return LIVE.rows;
+  const l=LIVE.rows.map(r=>({...r,or:r.r,o:r.l,l:r.l+(EARLY.teams[r.id]||0)})).sort((a,b)=>b.l-a.l||a.or-b.or);
+  let rank=0,last=null;l.forEach((r,i)=>{if(r.l!==last){rank=i+1;last=r.l;}r.r=rank;});
+  return l;
+}
 function renderLive(){
   const L=LIVE,me=document.getElementById('lvMe'),ban=document.getElementById('lvBanner'),
         mt=document.getElementById('lvMatches'),tb=document.getElementById('lvTable');
@@ -3378,13 +3462,15 @@ function renderLive(){
     tb.innerHTML='<div class="dEmpty">De voorlopige stand verschijnt na de eerstvolgende controle.</div>';
     ban.className='lvBanner';ban.textContent='';return;
   }
-  me.innerHTML=LIVE_MINE.map(id=>L.rows.find(r=>r.id===id)).filter(Boolean).map(r=>
+  const fo=ficOn('live'),lr=liveRows(),was=fo?'Echt':'Officieel';
+  me.innerHTML=LIVE_MINE.map(id=>lr.find(r=>r.id===id)).filter(Boolean).map(r=>
     `<div class="hTeam"><span class="tn">${esc(r.n)}</span><span class="rk">#${r.r}</span>
      <div class="ln"><span><b>${r.l}</b> punten</span>${lvMove(r)}</div>
      ${r.rp!=null?`<div class="ln lvRnd"><span>Ronde ${L.ronde}: <b>${r.rp}</b> punten, #${r.rr} van ${L.rows.length}</span></div>`:''}
-     <div class="ln"><span>Officieel #${r.or??'-'}, ${r.o} punten</span></div></div>`).join('');
+     <div class="ln"><span>${was} #${r.or??'-'}, ${r.o} punten</span></div></div>`).join('');
   const parts=[];
-  parts.push(L.counted?`${L.counted} ${L.counted===1?'wedstrijd':'wedstrijden'} meegerekend die Superteam nog niet heeft verwerkt.`:'Alle gespeelde wedstrijden zijn officieel verwerkt, dit is de echte stand.');
+  if(fo)parts.push('Fictieve stand, ronde 1 t/m 5 tellen mee. De pijltjes tonen het verschil met de echte plek.');
+  parts.push(L.counted?`${L.counted} ${L.counted===1?'wedstrijd':'wedstrijden'} meegerekend die Superteam nog niet heeft verwerkt.`:'Alle gespeelde wedstrijden zijn officieel verwerkt'+(fo?'.':', dit is de echte stand.'));
   if(L.updatedAt)parts.push(`Bijgewerkt ${lvWhen(L.updatedAt)}.`);
   if(L.incomplete)parts.push(`Van ${L.incomplete} teams ontbreekt de opstelling.`);
   if(L.error)parts.push(L.error);
@@ -3408,7 +3494,8 @@ function renderLiveTable(){
     if(b.dataset.m==='rnd')b.textContent=`Ronde ${LIVE.ronde}`;
   });
   const q=document.getElementById('lvSearch').value.trim().toLowerCase();
-  let rows=q?LIVE.rows.filter(r=>r.n.toLowerCase().includes(q)||String(r.id).includes(q)):LIVE.rows;
+  const all=liveRows(),was=ficOn('live')?'Echt':'Officieel';
+  let rows=q?all.filter(r=>r.n.toLowerCase().includes(q)||String(r.id).includes(q)):all;
   if(mode==='rnd'){
     rows=[...rows].sort((a,b)=>a.rr-b.rr||a.r-b.r);
     document.getElementById('lvTable').innerHTML=
@@ -3420,10 +3507,10 @@ function renderLiveTable(){
     return;
   }
   document.getElementById('lvTable').innerHTML=
-    `<div class="lvRow lvH"><span class="n">#</span><span></span><span>Team</span><span class="n off">Officieel</span><span class="n pl">Erbij</span><span class="n">Punten</span></div>`+
+    `<div class="lvRow lvH"><span class="n">#</span><span></span><span>Team</span><span class="n off">${was}</span><span class="n pl">Erbij</span><span class="n">Punten</span></div>`+
     (rows.map(r=>{const add=r.l-r.o;return `<div class="lvRow${LIVE_MINE.includes(r.id)?' me':''}" data-id="${r.id}">
       <span class="n rk">${r.r}</span><span>${lvMove(r)}</span>
-      <span class="nm">${esc(r.n)}${LIVE_MINE.includes(r.id)?`<small>#${r.id}</small>`:''}<span class="sm">Officieel #${r.or??'-'}, ${r.o} pt${add?` (+${add})`:''}</span></span>
+      <span class="nm">${esc(r.n)}${LIVE_MINE.includes(r.id)?`<small>#${r.id}</small>`:''}<span class="sm">${was} #${r.or??'-'}, ${r.o} pt${add?` (+${add})`:''}</span></span>
       <span class="n off">${r.o}</span><span class="n pl">${add?'+'+add:''}</span><span class="n tot">${r.l}</span></div>`;}).join('')||'<div class="dEmpty">Geen team gevonden.</div>');
 }
 document.getElementById('lvSearch').addEventListener('input',renderLiveTable);
@@ -3532,6 +3619,135 @@ document.getElementById('ijKind').addEventListener('click',e=>{
   const b=e.target.closest('[data-k]');if(!b)return;IJ.kind=b.dataset.k;
   document.querySelectorAll('#ijKind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderInj();});
 
+/* ---------- synchroniseren tussen apparaten ----------
+   De instellingen staan in een geheime gist in Simons eigen GitHub-account. Elk apparaat heeft een eigen
+   toegangscode met alleen het recht 'gist'. Die staat los van de rest in localStorage en gaat nooit mee
+   in de back-up of de gist. */
+const SYNC_STORE='superteam_sync',SYNC_FILE='superteam-sync.json',
+  SYNC_URL='https://github.com/settings/tokens/new?scopes=gist&description=Superteam%20dashboard';
+let SY=null,syT=null,syBusy=false,syAgain=false,syAt=null,syErr='',syAsk=null;
+try{SY=JSON.parse(localStorage.getItem(SYNC_STORE)||'null');}catch(e){}
+const sySave=()=>{try{SY?localStorage.setItem(SYNC_STORE,JSON.stringify(SY)):localStorage.removeItem(SYNC_STORE);}catch(e){}};
+async function gh(method,path,body,token,keepalive){
+  const r=await fetch('https://api.github.com'+path,{method,cache:'no-store',keepalive:!!keepalive,
+    headers:{Authorization:'Bearer '+(token||SY.token),Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined});
+  if(!r.ok){const e=new Error(r.status===401?'De toegangscode klopt niet of is verlopen.':(r.status===403||r.status===404)&&method==='POST'?'Deze toegangscode mag geen gists maken. Vink bij het aanmaken "gist" aan.':'GitHub gaf een fout ('+r.status+').');e.status=r.status;throw e;}
+  return r.json();
+}
+const syDoc=()=>{const d={v:1,ts:{},data:{}};SYNC_KEYS.forEach(k=>{if(S.ts[k]){d.ts[k]=S.ts[k];d.data[k]=S[k];}});return d;};
+const syFiles=()=>({files:{[SYNC_FILE]:{content:JSON.stringify(syDoc())}}});
+async function syFind(token){
+  for(let p=1;p<=5;p++){
+    const l=await gh('GET','/gists?per_page=100&page='+p,null,token),g=l.filter(x=>x.files&&x.files[SYNC_FILE]).pop();
+    if(g)return g.id;if(l.length<100)return null;
+  }
+  return null;
+}
+async function syRead(id,token){
+  const g=await gh('GET','/gists/'+id,null,token),f=g.files&&g.files[SYNC_FILE];
+  if(!f)return {ts:{},data:{}};
+  const d=JSON.parse(f.truncated?await (await fetch(f.raw_url,{cache:'no-store'})).text():f.content);
+  return {ts:d.ts||{},data:d.data||{}};
+}
+/* Neemt over wat op het andere apparaat nieuwer is. all: alles overnemen. */
+function syMerge(d,all){
+  const took=SYNC_KEYS.filter(k=>d.data[k]!=null&&typeof d.data[k]===(k==='active'?'string':'object')&&(all||(d.ts[k]||0)>(S.ts[k]||0)));
+  took.forEach(k=>{S[k]=d.data[k];S.ts[k]=d.ts[k]||1;});
+  if(!took.length)return false;
+  if(!Array.isArray(S.teams)||!S.teams.length)S.teams=[newTeam('Opstelling 1')];
+  if(!S.teams.some(t=>t.id===S.active))S.active=S.teams[0].id;
+  if(took.includes('sw'))swRestore(S.sw);
+  if(took.includes('best'))bestRestore(S.best);
+  snap();store.set(KEY,JSON.stringify(S));renderPage();
+  return true;
+}
+const syNewer=d=>SYNC_KEYS.some(k=>(S.ts[k]||0)>(d.ts[k]||0));
+async function syncNow(){
+  if(!SY)return;
+  if(syBusy){syAgain=true;return;}
+  syBusy=true;clearTimeout(syT);syT=null;
+  try{
+    let d;
+    try{d=await syRead(SY.gist);}
+    catch(e){if(e.status!==404||!SY)throw e;
+      SY.gist=await syFind()||(await gh('POST','/gists',{description:'Superteam dashboard, instellingen',public:false,...syFiles()})).id;sySave();d=await syRead(SY.gist);}
+    if(!SY)return;
+    if(syMerge(d)){const el=document.getElementById('toast');el.textContent='Bijgewerkt vanaf je andere apparaat';el.classList.remove('bad');el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800);}
+    if(syNewer(d))await gh('PATCH','/gists/'+SY.gist,syFiles());
+    syAt=Date.now();syErr='';
+  }catch(e){syErr=e.status?e.message:'Geen verbinding met GitHub.';}
+  finally{syBusy=false;renderSync();if(syAgain){syAgain=false;syncNow();}}
+}
+function syncSoon(){if(!SY)return;clearTimeout(syT);syT=setTimeout(syncNow,1500);}
+document.addEventListener('visibilitychange',()=>{
+  if(!SY)return;
+  if(document.visibilityState==='visible'){syncNow();return;}
+  /* App of tabblad gaat dicht: wat nog klaarstaat direct versturen. */
+  if(syT){clearTimeout(syT);syT=null;const f=syFiles();gh('PATCH','/gists/'+SY.gist,f,null,JSON.stringify(f).length<60000).catch(()=>{});}
+});
+addEventListener('focus',()=>{if(SY&&(!syAt||Date.now()-syAt>5000))syncNow();});
+addEventListener('online',()=>syncNow());
+setInterval(()=>{if(SY&&document.visibilityState==='visible')syncNow();},60000);
+
+const syUsed=d=>{const n=o=>Object.keys(o||{}).length,l=a=>(a||[]).length;
+  return {on:n(d.on),teams:(d.teams||[]).filter(t=>l(t.squad)).length,
+    sw:Object.values(d.swp||{}).reduce((a,x)=>a+l(x),0),excl:d.sw?l(d.sw.excl)+l(d.sw.force)+l(d.sw.xclub)+l(d.sw.fclub):0,
+    rest:n(d.notes)+n(d.xp)+n(d.clubs)+(d.best?l(d.best.force)+l(d.best.excl)+l(d.best.fclub):0)};};
+const syTxt=d=>{const u=syUsed(d);return `${u.on} spelers aan, ${u.teams} ${u.teams===1?'opstelling':'opstellingen'}, ${u.sw} ${u.sw===1?'wissel':'wissels'}, ${u.excl} vastgezet of uitgesloten bij Wissels`;};
+const syEmpty=d=>Object.values(syUsed(d)).every(v=>!v);
+function syUse(token,gist,d,cloud){
+  if(cloud){try{localStorage.setItem(KEY+'_voor_koppelen',JSON.stringify(S));}catch(e){}syMerge(d,true);}
+  else SYNC_KEYS.forEach(k=>{if(S[k]!==undefined)S.ts[k]=Date.now();});
+  SY={token,gist};sySave();store.set(KEY,JSON.stringify(S));syAsk=null;return syncNow();
+}
+async function syConnect(token){
+  const id=await syFind(token);
+  if(!id){
+    SYNC_KEYS.forEach(k=>{if(S[k]!==undefined)S.ts[k]=Date.now();});
+    const g=await gh('POST','/gists',{description:'Superteam dashboard, instellingen',public:false,...syFiles()},token);
+    SY={token,gist:g.id};sySave();store.set(KEY,JSON.stringify(S));syAt=Date.now();syErr='';return;
+  }
+  const d=await syRead(id,token);
+  if(syEmpty(S))return syUse(token,id,d,true);
+  if(syEmpty(d.data))return syUse(token,id,d,false);
+  syAsk={token,id,d};
+}
+const syncDlg=document.getElementById('syncDlg');
+const syTime=()=>new Date(syAt).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+function renderSync(){
+  const b=document.getElementById('syncBtn');
+  b.dataset.st=!SY?'':syErr?'err':'ok';
+  document.getElementById('syncTxt').textContent=!SY?'Synchroniseren':syErr?'Sync mislukt':'Gesynchroniseerd';
+  if(!syncDlg.open)return;
+  const box=document.getElementById('syncBody'),close='<button class="btn" data-sy="close">Sluiten</button>';
+  if(syAsk)box.innerHTML=`<p>Op allebei staat al iets. Welke versie wil je houden? De andere wordt overschreven.</p>
+    <p><b>Dit apparaat:</b> ${esc(syTxt(S))}.</p><p><b>Je andere apparaat:</b> ${esc(syTxt(syAsk.d.data))}.</p>
+    <div class="syncBtns"><button class="btn" data-sy="mine">Dit apparaat houden</button><button class="btn" data-sy="cloud">Andere apparaat houden</button>${close}</div>`;
+  else if(SY)box.innerHTML=`<p>Gekoppeld. Wat je hier aanpast staat binnen een paar seconden ook op je andere gekoppelde apparaten.</p>
+    <p class="${syErr?'err':''}">${syErr?esc(syErr):syAt?'Laatst bijgewerkt om '+syTime()+'.':'Bezig met bijwerken.'}</p>
+    <div class="syncBtns"><button class="btn" data-sy="now">Nu bijwerken</button><button class="btn danger" data-sy="off">Ontkoppelen</button>${close}</div>`;
+  else if(!document.getElementById('syTok'))box.innerHTML=`<p>Je instellingen komen in een geheime gist in je eigen GitHub-account. Doe dit één keer op elk apparaat, en begin met het apparaat waar alles klaarstaat.</p>
+    <ol><li><a href="${SYNC_URL}" target="_blank" rel="noopener">Maak een toegangscode bij GitHub</a>. Het vinkje bij gist staat al goed. Kies bij Expiration voor No expiration en klik onderaan op Generate token.</li><li>Kopieer de code en plak hem hieronder.</li></ol>
+    <input class="search" type="password" id="syTok" placeholder="ghp_..." autocomplete="off" aria-label="Toegangscode">
+    <p class="err" id="syMsg" hidden></p>
+    <div class="syncBtns"><button class="btn" data-sy="on">Koppelen</button>${close}</div>`;
+}
+document.getElementById('syncBtn').onclick=()=>{closeMenu();document.getElementById('syncBody').innerHTML='';syncDlg.showModal();renderSync();};
+syncDlg.addEventListener('close',()=>{syAsk=null;});
+syncDlg.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-sy]');if(!b)return;const a=b.dataset.sy;
+  if(a==='close')syncDlg.close();
+  else if(a==='now'){b.disabled=true;b.textContent='Bezig';await syncNow();renderSync();}
+  else if(a==='off'){SY=null;syAt=null;syErr='';clearTimeout(syT);syT=null;sySave();document.getElementById('syncBody').innerHTML='';renderSync();}
+  else if(a==='mine'||a==='cloud'){const q=syAsk;b.disabled=true;await syUse(q.token,q.id,q.d,a==='cloud');renderSync();}
+  else if(a==='on'){
+    const i=document.getElementById('syTok'),m=document.getElementById('syMsg'),t=i.value.trim();if(!t){i.focus();return;}
+    b.disabled=true;b.textContent='Bezig';m.hidden=true;
+    try{await syConnect(t);renderSync();}
+    catch(err){m.textContent=err.status?err.message:'Geen verbinding met GitHub.';m.hidden=false;b.disabled=false;b.textContent='Koppelen';}
+  }
+});
+
 async function loadCloudData(){
   try{
     const res=await fetch('data.json',{cache:'no-store'});
@@ -3550,5 +3766,5 @@ async function loadCloudData(){
 }
 (async()=>{await load();await loadCloudData();
   if(!S.theme)S.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-  applyTheme();renderPage();})();
+  applyTheme();renderPage();renderSync();syncNow();})();
 </script>

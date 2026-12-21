@@ -8,7 +8,7 @@
  *  3. Een pushmelding via ntfy.sh sturen als de stand is bijgewerkt.
  *  4. Een voorlopige stand berekenen voor wedstrijden die Superteam nog niet
  *     heeft verwerkt, op basis van ESPN, in data.json -> live.
- *  5. Eenmalig de punten van speelronde 1 t/m 5 narekenen (die tellen bij
+ *  5. Eenmalig de punten van ronde 1 t/m 5 narekenen (die tellen bij
  *     Superteam niet mee), in data.json -> early.
  *
  * Alle gebruikte API-adressen van Superteam zijn openbaar (geen inlog nodig).
@@ -80,7 +80,7 @@ async function allRounds() {
     try { s = await standingsFor(seq); } catch { break; }
     const sum = totalScore(s);
     if (!s.models || !s.models.length || sum <= prevSum) break;
-    rounds.push({ seq, ronde: seq - first + 1, standings: s });
+    rounds.push({ seq, ronde: seq, standings: s }); // ronde 6 is de eerste die telt
     prevSum = sum;
   }
   return rounds;
@@ -380,7 +380,7 @@ async function computeLive(seasonId, standings, cur, squads) {
       if (used.has(key) || ev.date <= after) continue;
       empty.matches.push({ home: name(ev.hn), away: name(ev.an), official: false, hs: null, as: null, ev });
     }
-    if (empty.matches.length) console.log(`Ronde ${empty.seq - cur.first + 1} nog leeg bij Superteam, ${empty.matches.length} wedstrijd(en) van ESPN gebruikt.`);
+    if (empty.matches.length) console.log(`Ronde ${empty.seq} nog leeg bij Superteam, ${empty.matches.length} wedstrijd(en) van ESPN gebruikt.`);
   }
 
   const open = rounds.flatMap(r => r.matches).filter(m => !m.official && m.ev && m.ev.state !== 'pre');
@@ -412,7 +412,7 @@ async function computeLive(seasonId, standings, cur, squads) {
   byRound.forEach((r, i) => { if (r.rp !== last) { rank = i + 1; last = r.rp; } r.rr = rank; });
   const status = m => m.official ? 'official' : !m.ev || m.ev.state === 'pre' ? 'pre' : m.ev.state === 'in' ? 'live' : 'done';
   return {
-    ronde: shown.seq - cur.first + 1,
+    ronde: shown.seq,
     counted: open.length,
     incomplete: result.filter(r => !r.ok).length,
     matches: shown.matches.map(m => ({
@@ -426,12 +426,12 @@ async function computeLive(seasonId, standings, cur, squads) {
   };
 }
 
-/* ---------- speelronde 1 t/m 5 (fictief) ----------
- * Superteam telt pas vanaf speelronde 6 en geeft voor de rondes daarvoor geen wedstrijden terug.
+/* ---------- ronde 1 t/m 5 (fictief) ----------
+ * Superteam telt pas vanaf ronde 6 en geeft voor de rondes daarvoor geen wedstrijden terug.
  * De punten van die rondes rekenen we daarom na op basis van ESPN, met dezelfde spelregels.
- * Alleen voor de schakelaar op de pagina Wissels, dit raakt de echte stand nergens. */
+ * Alleen voor de schakelaars 'fictief meetellen', dit raakt de echte stand nergens. */
 const EARLY_VERSION = 2; // ophogen = opnieuw berekenen
-const EARLY_FIXTURES = [ // thuis|uit, één regel per speelronde
+const EARLY_FIXTURES = [ // thuis|uit, één regel per ronde
   'pec|ajax', 'heerenveen|twente', 'psv|fortuna', 'cambuur|excelsior', 'groningen|utrecht', 'sparta|feyenoord', 'go ahead|willem', 'nec|telstar', 'az|ado',
   'willem|nec', 'utrecht|az', 'telstar|sparta', 'ado|groningen', 'fortuna|cambuur', 'ajax|heerenveen', 'excelsior|psv', 'twente|pec', 'feyenoord|go ahead',
   'heerenveen|pec', 'psv|groningen', 'cambuur|feyenoord', 'sparta|utrecht', 'fortuna|az', 'go ahead|ado', 'ajax|willem', 'nec|excelsior', 'twente|telstar',
@@ -507,10 +507,10 @@ async function crawlEarly(squads) {
       if (want.has(k) && e.status.type.completed) ids.set(k, e.id);
     }));
   }
-  if (ids.size < want.size) throw new Error(`Maar ${ids.size} van ${want.size} wedstrijden van speelronde 1 t/m 5 gevonden, mist: ${[...want].filter(k => !ids.has(k)).join(', ')}`);
+  if (ids.size < want.size) throw new Error(`Maar ${ids.size} van ${want.size} wedstrijden van ronde 1 t/m 5 gevonden, mist: ${[...want].filter(k => !ids.has(k)).join(', ')}`);
   const summaries = await pool([...ids.values()], 3, id => getUrl(`${ESPN}/summary?event=${id}`));
   const { players, teams } = earlyFromRows(summaries.flatMap(matchRows), await poolRows(), squads);
-  console.log(`Speelronde 1 t/m 5: ${ids.size} wedstrijden, ${Object.keys(players).length} spelers met punten.`);
+  console.log(`Ronde 1 t/m 5: ${ids.size} wedstrijden, ${Object.keys(players).length} spelers met punten.`);
   return { v: EARLY_VERSION, rounds: 5, matches: ids.size, players, teams };
 }
 
@@ -777,7 +777,7 @@ async function main() {
   data.history = history;
 
   // 2. Spelerspunten + populariteit: bij een gewijzigde stand of als ze achterlopen.
-  const asOf = `tot en met ronde ${cur.ronde}`;
+  const asOf = `ronde ${edition.first} t/m ${cur.ronde}`;
   const changed = prevState.signature !== signature;
   if (changed || !data.actual || !data.squads || data.actual.asOf !== asOf || data.actual.allPlayers === undefined || !data.mine || process.env.FORCE_CRAWL) {
     const lineupIds = cur.standings.models.map(m => m.lineupId);
@@ -803,12 +803,12 @@ async function main() {
     else console.error('Niet alle spelers van de eigen elftallen herkend:', mine.map(t => t.players.length).join('/'));
   }
 
-  // 2b. Speelronde 1 t/m 5, fictief. Verandert alleen als er iemand gewisseld is in de poule.
+  // 2b. Ronde 1 t/m 5, fictief. Verandert alleen als er iemand gewisseld is in de poule.
   const lineupKey = data.squads.teams.map(t => `${t.id}:${t.s.map(i => data.squads.players[i].pid).join(',')}`).join(';');
   const earlyKey = require('crypto').createHash('sha1').update(lineupKey).digest('hex').slice(0, 12);
   if (!data.early || data.early.v !== EARLY_VERSION || data.early.key !== earlyKey) {
     try { data.early = { key: earlyKey, ...(await crawlEarly(data.squads)) }; }
-    catch (err) { console.error('Speelronde 1 t/m 5 ophalen mislukt:', err); }
+    catch (err) { console.error('Ronde 1 t/m 5 ophalen mislukt:', err); }
   }
 
   // 3. Voorlopige stand. Een storing hier mag de rest van de run niet raken.

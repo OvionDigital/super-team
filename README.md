@@ -25,13 +25,16 @@ niet automatisch ververst, dat blijft voorlopig iets wat je af en toe aan
 Claude vraagt. Alleen jouw eigen rang/punten (het grafiekje) houdt zichzelf
 al helemaal bij.
 
-Superteam telt pas vanaf speelronde 6. De punten van speelronde 1 t/m 5 zijn nagerekend
-met ESPN (`data.json` → `early`) en worden alleen gebruikt door de schakelaar op de pagina
-Wissels. Ze worden opnieuw berekend zodra iemand in de poule een speler wisselt.
+Superteam telt pas vanaf ronde 6, en overal staan de gewone rondenummers van de Eredivisie.
+De punten van ronde 1 t/m 5 zijn nagerekend met ESPN (`data.json` → `early`) en worden alleen
+gebruikt door de schakelaar "fictief meetellen" op Live stand, Beste opstellingen, Werkelijke
+punten en Wissels. Ze worden opnieuw berekend zodra iemand in de poule een speler wisselt.
 
-Elke pagina heeft een eigen adres, bijvoorbeeld `/#wissels`. Alles wat je instelt (ook de
-wissels, vastgezette en uitgesloten spelers) staat in de opslag van je browser. Overzetten
-naar een ander apparaat gaat met Back-up maken en Terugzetten op de pagina Verwachte punten.
+Elke pagina heeft een eigen adres, bijvoorbeeld `/#wissels`. Alles wat je instelt staat in de
+opslag van je browser. Met de knop Synchroniseren in het menu gaat het ook naar je andere
+apparaten, via een geheime gist (`superteam-sync.json`) in je eigen GitHub-account. Elk apparaat
+heeft daarvoor een eigen toegangscode met alleen het recht `gist`, die op dat apparaat blijft.
+Per onderdeel wint de laatste wijziging. Het thema (licht of donker) blijft per apparaat.
 
 ## Eenmalig instellen (ongeveer 10 minuten)
 
