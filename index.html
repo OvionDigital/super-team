@@ -1294,6 +1294,7 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
   .swP .t{display:flex;flex-direction:column;min-width:0}
   .swP b{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .swP small{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lang{font-size:14px;color:var(--muted)}.lang summary{cursor:pointer}.lang summary:hover{color:var(--ink)}.lang p{margin:6px 0 0}
   .btn.sm{padding:5px 10px;font-size:14px}
   .picked2{display:flex;flex-wrap:wrap;gap:6px}
   .chip.pk{padding:4px 6px 4px 8px;color:#fff;border:0}
@@ -1587,6 +1588,10 @@ Willem II,aanvaller,Ismael Mouhoul,1</script>
                 <button class="clrx" id="gqClr" hidden title="Zoekterm wissen">×</button></span>
               <div id="gSug"></div>
               <div class="picked2" id="gPicked"></div></div>
+            <div class="fld" id="gLang">
+              <div class="row"><button class="toggleSw" id="gLangSw" aria-pressed="true"></button>
+                <label class="ficL" for="gLangSw">Geblesseerd tot na 1 maart uitsluiten</label><span class="note" style="padding:0">voor beide teams</span></div>
+              <details class="lang"><summary id="gLangN"></summary><p id="gLangL"></p></details></div>
             <div class="fld"><span>Clubs <small>klik één keer voor vast, twee keer voor uitsluiten</small></span>
               <div class="row clubRow" id="gClubs" role="group" aria-label="Clubs vastzetten of uitsluiten"></div></div>
             <div><button class="btn sm" id="gReset">Alles loslaten voor dit team</button></div>
@@ -2099,7 +2104,7 @@ const store={
 let tmr=null;
 /* Onderdelen die tussen apparaten meegaan. Per onderdeel onthouden we wanneer het voor het laatst
    is aangepast, zodat bij het samenvoegen steeds de nieuwste versie wint. Thema blijft per apparaat. */
-const SYNC_KEYS=['on','notes','xp','clubs','teams','active','swp','sw','swt','fav','best','fic'];
+const SYNC_KEYS=['on','notes','xp','clubs','teams','active','swp','sw','swt','fav','best','fic','lang'];
 let SNAP={};
 const snap=()=>{SYNC_KEYS.forEach(k=>SNAP[k]=JSON.stringify(S[k]));};
 function stamp(){
@@ -2142,6 +2147,7 @@ function adopt(d){
   if(d.fav&&typeof d.fav==='object')S.fav=d.fav;
   swRestore();
   if(d.best&&typeof d.best==='object'){S.best=d.best;bestRestore(d.best);}
+  if(d.lang&&typeof d.lang==='object')S.lang=d.lang;
   if(d.fic&&typeof d.fic==='object')S.fic=d.fic;
   else if(d.sw&&d.sw.early)S.fic={...S.fic,swap:true};
   if(Array.isArray(d.history))S.history=d.history;
@@ -3343,6 +3349,12 @@ function swRestore(){
   SW.team=d.team||null;SW.by={};Object.entries(d.by).forEach(([id,x])=>{SW.by[id]=gUnpack(x||{});});
 }
 const earlyOn=()=>ficOn('swap');
+/* Langdurig geblesseerd: verwachte terugkeer na 1 maart. Eén regel voor beide teams, standaard aan (S.lang).
+   Loopt mee met de blessurelijst. Een speler die je zelf vastzet gaat voor. */
+const LANG_NA='2027-03-01';
+const langOn=()=>!S.lang||S.lang.on!==false;
+const isLang=id=>{const i=injOf(id);return !!i&&injKind(i)==='out'&&!!i.terug&&i.terug>LANG_NA;};
+const langUit=id=>langOn()&&isLang(id);
 /* Terugval zolang data.json nog geen 'mine' heeft: eigen elftallen herkennen uit 'squads'. */
 function mineFromSquads(sq){
   if(!sq||!sq.teams)return null;
@@ -3429,7 +3441,7 @@ function pzCands(t,st,p){
   /* Alleen posities waarmee het elftal 4-4-2 of 4-3-3 is. */
   let pos='KVMA'.split('').filter(k=>formOf([...others,{pos:k}]));if(!pos.length)pos=[p.pos];
   const clubs=new Set(others.map(x=>x.club)),costO=others.reduce((a,x)=>a+x.prijs,0);
-  return PLAYERS.filter(c=>pos.includes(c.pos)&&!inIds.has(c.id)&&swHas(c)&&c.id!==p.id&&(!SW.pq||c.naam.toLowerCase().includes(SW.pq)))
+  return PLAYERS.filter(c=>pos.includes(c.pos)&&!inIds.has(c.id)&&swHas(c)&&c.id!==p.id&&(SW.pq||!langUit(c.id))&&(!SW.pq||c.naam.toLowerCase().includes(SW.pq)))
     .sort((a,b)=>swPts(b)-swPts(a)||a.prijs-b.prijs).slice(0,14)
     .map(c=>({c,why:clubs.has(c.club)?`${c.club} zit al in je elftal`:costO+c.prijs>BUDGET?`€${costO+c.prijs-BUDGET} te duur`:''}));
 }
@@ -3519,6 +3531,10 @@ function renderGenCtl(){
   }
   document.getElementById('gClubs').innerHTML=byCode(CLUBS).map(c=>{const v=G.fclub.has(c),u=G.xclub.has(c);
     return clubChip(c,'data-gclub',v||u,v?'vast':u?'uit':'').replace(`title="${esc(c)}"`,`title="${esc(c)}${v?', vast':u?', uitgesloten':''}"`).replace(`aria-label="${esc(c)}"`,`aria-label="${esc(c)}${v?', vast':u?', uitgesloten':''}"`);}).join('');
+  const lg=PLAYERS.filter(p=>isLang(p.id)).sort((a,b)=>injOf(a.id).terug.localeCompare(injOf(b.id).terug)||a.an.localeCompare(b.an,'nl'));
+  document.getElementById('gLangSw').setAttribute('aria-pressed',langOn());
+  document.getElementById('gLangN').textContent=lg.length+(lg.length===1?' speler':' spelers')+(langOn()?' uitgesloten':', doen nu gewoon mee');
+  document.getElementById('gLangL').textContent=lg.map(p=>`${p.naam} (${injOf(p.id).terugTekst})`).join(', ')||'Niemand op dit moment.';
   document.getElementById('gReset').hidden=!(G.force.size+G.excl.size+G.fclub.size+G.xclub.size);
 }
 function runGen(){
@@ -3539,7 +3555,7 @@ function runGen(){
   if(outs.size>G.max)return msg(`Er moeten ${outs.size} eigen spelers weg, maar je wisselt er hoogstens ${G.max}.`);
   if(ins.length>G.max)return msg(`Je zet ${ins.length} nieuwe spelers vast, maar je wisselt er hoogstens ${G.max}.`);
   if(new Set(ins.map(p=>p.club)).size!==ins.length)return msg('Twee vastgezette spelers komen van dezelfde club. Dat mag niet.');
-  const cands=PLAYERS.filter(p=>!mine.has(p.id)&&swHas(p)&&!G.excl.has(p.id)&&!G.xclub.has(p.club)&&(!G.onlyOn||isOn(p.id)));
+  const cands=PLAYERS.filter(p=>!mine.has(p.id)&&swHas(p)&&!langUit(p.id)&&!G.excl.has(p.id)&&!G.xclub.has(p.club)&&(!G.onlyOn||isOn(p.id)));
   const N=G.n;
   const t0=performance.now();
   const res=swapSearch(t.squad,cands,swPts,{budget:BUDGET,max:G.max,top:N,keep,out:outs,ins,clubs:G.fclub});
@@ -3586,6 +3602,7 @@ document.getElementById('viewSwap').addEventListener('click',e=>{
   else if((b=e.target.closest('[data-un]'))){G.force.delete(b.dataset.un);G.excl.delete(b.dataset.un);gDone();}
   else if((b=e.target.closest('[data-gclub]'))){const c=b.dataset.gclub;
     if(G.fclub.has(c)){G.fclub.delete(c);G.xclub.add(c);}else if(G.xclub.has(c))G.xclub.delete(c);else G.fclub.add(c);gDone();}
+  else if(e.target.closest('#gLangSw')){S.lang={on:!langOn()};save();renderSwaps();}
   else if(e.target.closest('#gReset')){SW.by[SW.team]={...gNew(),max:G.max,onlyOn:G.onlyOn,n:G.n};gDone();}
   else if(!t)return;
   else if((b=e.target.closest('[data-load]'))){const r=SW.gres[+b.dataset.load];if(r)toField(t,r.outs.map((o,i)=>({o:o.id,i:r.ins[i].id})));}
