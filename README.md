@@ -36,6 +36,9 @@ apparaten, via een geheime gist (`superteam-sync.json`) in je eigen GitHub-accou
 heeft daarvoor een eigen toegangscode met alleen het recht `gist`, die op dat apparaat blijft.
 Per onderdeel wint de laatste wijziging. Het thema (licht of donker) blijft per apparaat.
 
+Op de pagina Wissels hebben beide teams hun eigen instellingen (vastgezet, uitgesloten, aantal
+wissels) en hun eigen lijst met bewaarde wissels. Het lettertype Archivo staat in `fonts/`.
+
 ## Eenmalig instellen (ongeveer 10 minuten)
 
 **1. Maak een GitHub-repo aan** (mag gerust publiek zijn: het enige gevoelige,
