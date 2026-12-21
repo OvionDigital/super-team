@@ -1,6 +1,6 @@
 {
   "ownership": {
-    "asOf": "tot en met ronde 12",
+    "asOf": "ronde 6 t/m 17",
     "totalTeams": 370,
     "totalSlots": 4066,
     "players": {
@@ -268,7 +268,7 @@
     }
   },
   "actual": {
-    "asOf": "tot en met ronde 12",
+    "asOf": "ronde 6 t/m 17",
     "allPlayers": true,
     "players": {
       "AZ|Jari de Busser": {
@@ -6085,9 +6085,9 @@
   },
   "history": [
     {
-      "ronde": 1,
+      "ronde": 6,
       "seq": 6,
-      "asOf": "ronde 1",
+      "asOf": "ronde 6",
       "final": true,
       "totalTeams": 370,
       "teams": [
@@ -6106,9 +6106,9 @@
       ]
     },
     {
-      "ronde": 2,
+      "ronde": 7,
       "seq": 7,
-      "asOf": "ronde 2",
+      "asOf": "ronde 7",
       "final": true,
       "totalTeams": 370,
       "teams": [
@@ -6127,9 +6127,9 @@
       ]
     },
     {
-      "ronde": 3,
+      "ronde": 8,
       "seq": 8,
-      "asOf": "ronde 3",
+      "asOf": "ronde 8",
       "final": true,
       "totalTeams": 370,
       "teams": [
@@ -6148,9 +6148,9 @@
       ]
     },
     {
-      "ronde": 4,
+      "ronde": 9,
       "seq": 9,
-      "asOf": "ronde 4",
+      "asOf": "ronde 9",
       "final": true,
       "totalTeams": 370,
       "teams": [
@@ -6169,9 +6169,9 @@
       ]
     },
     {
-      "ronde": 5,
+      "ronde": 10,
       "seq": 10,
-      "asOf": "ronde 5",
+      "asOf": "ronde 10",
       "final": true,
       "totalTeams": 370,
       "teams": [
@@ -6190,9 +6190,9 @@
       ]
     },
     {
-      "ronde": 6,
+      "ronde": 11,
       "seq": 11,
-      "asOf": "ronde 6",
+      "asOf": "ronde 11",
       "final": true,
       "totalTeams": 370,
       "teams": [
@@ -6211,9 +6211,9 @@
       ]
     },
     {
-      "ronde": 7,
+      "ronde": 12,
       "seq": 12,
-      "asOf": "ronde 7",
+      "asOf": "ronde 12",
       "final": true,
       "totalTeams": 370,
       "teams": [
@@ -6232,9 +6232,9 @@
       ]
     },
     {
-      "ronde": 8,
+      "ronde": 13,
       "seq": 13,
-      "asOf": "ronde 8",
+      "asOf": "ronde 13",
       "final": true,
       "totalTeams": 370,
       "teams": [
@@ -6253,9 +6253,9 @@
       ]
     },
     {
-      "ronde": 9,
+      "ronde": 14,
       "seq": 14,
-      "asOf": "ronde 9",
+      "asOf": "ronde 14",
       "final": true,
       "totalTeams": 370,
       "teams": [
@@ -6274,9 +6274,9 @@
       ]
     },
     {
-      "ronde": 10,
+      "ronde": 15,
       "seq": 15,
-      "asOf": "ronde 10",
+      "asOf": "ronde 15",
       "final": true,
       "totalTeams": 370,
       "teams": [
@@ -6295,9 +6295,9 @@
       ]
     },
     {
-      "ronde": 11,
+      "ronde": 16,
       "seq": 16,
-      "asOf": "ronde 11",
+      "asOf": "ronde 16",
       "final": true,
       "totalTeams": 370,
       "teams": [
@@ -6316,9 +6316,9 @@
       ]
     },
     {
-      "ronde": 12,
+      "ronde": 17,
       "seq": 17,
-      "asOf": "ronde 12",
+      "asOf": "ronde 17",
       "final": false,
       "totalTeams": 370,
       "teams": [
@@ -6337,7 +6337,7 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-21T19:46:55.363Z",
+  "updatedAt": "2026-12-21T20:05:00.237Z",
   "squads": {
     "teams": [
       {
@@ -14615,8 +14615,8 @@
     }
   },
   "live": {
-    "updatedAt": "2026-12-21T17:49:02.598Z",
-    "ronde": 12,
+    "updatedAt": "2026-12-21T20:04:28.746Z",
+    "ronde": 17,
     "counted": 0,
     "incomplete": 0,
     "matches": [
