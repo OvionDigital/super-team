@@ -25,6 +25,14 @@ niet automatisch ververst, dat blijft voorlopig iets wat je af en toe aan
 Claude vraagt. Alleen jouw eigen rang/punten (het grafiekje) houdt zichzelf
 al helemaal bij.
 
+Superteam telt pas vanaf speelronde 6. De punten van speelronde 1 t/m 5 zijn nagerekend
+met ESPN (`data.json` → `early`) en worden alleen gebruikt door de schakelaar op de pagina
+Wissels. Ze worden opnieuw berekend zodra iemand in de poule een speler wisselt.
+
+Elke pagina heeft een eigen adres, bijvoorbeeld `/#wissels`. Alles wat je instelt (ook de
+wissels, vastgezette en uitgesloten spelers) staat in de opslag van je browser. Overzetten
+naar een ander apparaat gaat met Back-up maken en Terugzetten op de pagina Verwachte punten.
+
 ## Eenmalig instellen (ongeveer 10 minuten)
 
 **1. Maak een GitHub-repo aan** (mag gerust publiek zijn: het enige gevoelige,

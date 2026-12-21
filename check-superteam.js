@@ -430,7 +430,7 @@ async function computeLive(seasonId, standings, cur, squads) {
  * Superteam telt pas vanaf speelronde 6 en geeft voor de rondes daarvoor geen wedstrijden terug.
  * De punten van die rondes rekenen we daarom na op basis van ESPN, met dezelfde spelregels.
  * Alleen voor de schakelaar op de pagina Wissels, dit raakt de echte stand nergens. */
-const EARLY_VERSION = 1; // ophogen = opnieuw berekenen
+const EARLY_VERSION = 2; // ophogen = opnieuw berekenen
 const EARLY_FIXTURES = [ // thuis|uit, één regel per speelronde
   'pec|ajax', 'heerenveen|twente', 'psv|fortuna', 'cambuur|excelsior', 'groningen|utrecht', 'sparta|feyenoord', 'go ahead|willem', 'nec|telstar', 'az|ado',
   'willem|nec', 'utrecht|az', 'telstar|sparta', 'ado|groningen', 'fortuna|cambuur', 'ajax|heerenveen', 'excelsior|psv', 'twente|pec', 'feyenoord|go ahead',
@@ -449,6 +449,8 @@ function resolvePlayers(rows, list) {
   const full = p => fold([p.f, p.x, p.l].filter(Boolean).join(' '));
   list.forEach((p, i) => claim(i, names.find(r => r.ck === clubKey(p.c) && r.nn === full(p))));
   list.forEach((p, i) => { if (!out[i]) claim(i, findRow(names.filter(r => !taken.has(`${r.ck}|${r.nn}`)), p)); });
+  // Dubbele achternaam die ESPN inkort (Didillon-Hodl > Didillon).
+  list.forEach((p, i) => { if (!out[i]) claim(i, names.find(r => r.ck === clubKey(p.c) && r.nn.includes(' ') && full(p).startsWith(r.nn + ' ') && !taken.has(`${r.ck}|${r.nn}`))); });
   // Speelde toen nog bij een andere club in de Eredivisie.
   list.forEach((p, i) => { if (!out[i]) claim(i, names.find(r => r.nn === full(p) && !taken.has(`${r.ck}|${r.nn}`))); });
   return out;
@@ -467,18 +469,27 @@ function sumStats(rows, pos) {
 }
 const POOL_POS = { keeper: 'K', verdediger: 'D', middenvelder: 'M', aanvaller: 'A' };
 
+// Alle wedstrijden per speler. Wie in deze periode binnen de Eredivisie verhuisde staat bij ESPN onder beide clubs.
+function rowsPerPlayer(rows, list) {
+  const by = new Map(), byName = new Map();
+  rows.forEach(r => {
+    const k = `${r.ck}|${r.nn}`;
+    if (!by.has(k)) { by.set(k, []); byName.set(r.nn, [...(byName.get(r.nn) || []), k]); }
+    by.get(k).push(r);
+  });
+  const keys = resolvePlayers(rows, list), claimed = new Set(keys.filter(Boolean));
+  return keys.map(k => k ? byName.get(k.split('|')[1]).filter(x => x === k || !claimed.has(x)).flatMap(x => by.get(x)) : []);
+}
+
 function earlyFromRows(rows, poolList, squads) {
-  const by = new Map();
-  rows.forEach(r => { const k = `${r.ck}|${r.nn}`; if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
   const list = poolList.map(p => { const t = p.naam.split(' '); return { f: t[0], x: '', l: t.slice(1).join(' '), c: p.club }; });
   const players = {};
-  resolvePlayers(rows, list).forEach((k, i) => {
-    if (!k) return;
-    const s = sumStats(by.get(k), POOL_POS[poolList[i].pos]);
+  rowsPerPlayer(rows, list).forEach((own, i) => {
+    const s = sumStats(own, POOL_POS[poolList[i].pos]);
     if (s.m) players[poolList[i].id] = s;
   });
-  const pts = resolvePlayers(rows, squads.players).map((k, i) =>
-    k ? by.get(k).reduce((a, r) => a + playerPoints(r, squads.players[i].p), 0) : 0);
+  const pts = rowsPerPlayer(rows, squads.players).map((own, i) =>
+    own.reduce((a, r) => a + playerPoints(r, squads.players[i].p), 0));
   const teams = {};
   squads.teams.forEach(t => { teams[t.id] = t.s.reduce((a, i) => a + pts[i], 0); });
   return { players, teams };
