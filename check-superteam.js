@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Draait elke paar minuten via GitHub Actions en doet drie dingen:
+ * Draait elke paar minuten via GitHub Actions en doet vijf dingen:
  *  1. Stand per ronde bijhouden (rang en punten van Simons twee teams aan
  *     het einde van elke ronde) in data.json -> history.
  *  2. Werkelijke punten per speler en populariteit (ownership) opnieuw
@@ -8,6 +8,8 @@
  *  3. Een pushmelding via ntfy.sh sturen als de stand is bijgewerkt.
  *  4. Een voorlopige stand berekenen voor wedstrijden die Superteam nog niet
  *     heeft verwerkt, op basis van ESPN, in data.json -> live.
+ *  5. Eenmalig de punten van speelronde 1 t/m 5 narekenen (die tellen bij
+ *     Superteam niet mee), in data.json -> early.
  *
  * Alle gebruikte API-adressen van Superteam zijn openbaar (geen inlog nodig).
  *
@@ -424,6 +426,83 @@ async function computeLive(seasonId, standings, cur, squads) {
   };
 }
 
+/* ---------- speelronde 1 t/m 5 (fictief) ----------
+ * Superteam telt pas vanaf speelronde 6 en geeft voor de rondes daarvoor geen wedstrijden terug.
+ * De punten van die rondes rekenen we daarom na op basis van ESPN, met dezelfde spelregels.
+ * Alleen voor de schakelaar op de pagina Wissels, dit raakt de echte stand nergens. */
+const EARLY_VERSION = 1; // ophogen = opnieuw berekenen
+const EARLY_FIXTURES = [ // thuis|uit, één regel per speelronde
+  'pec|ajax', 'heerenveen|twente', 'psv|fortuna', 'cambuur|excelsior', 'groningen|utrecht', 'sparta|feyenoord', 'go ahead|willem', 'nec|telstar', 'az|ado',
+  'willem|nec', 'utrecht|az', 'telstar|sparta', 'ado|groningen', 'fortuna|cambuur', 'ajax|heerenveen', 'excelsior|psv', 'twente|pec', 'feyenoord|go ahead',
+  'heerenveen|pec', 'psv|groningen', 'cambuur|feyenoord', 'sparta|utrecht', 'fortuna|az', 'go ahead|ado', 'ajax|willem', 'nec|excelsior', 'twente|telstar',
+  'pec|nec', 'willem|heerenveen', 'utrecht|psv', 'cambuur|twente', 'telstar|ajax', 'groningen|fortuna', 'excelsior|sparta', 'az|go ahead', 'feyenoord|ado',
+  'willem|excelsior', 'utrecht|go ahead', 'heerenveen|az', 'telstar|cambuur', 'ado|fortuna', 'groningen|twente', 'sparta|pec', 'ajax|psv', 'nec|feyenoord'
+];
+const EARLY_FROM = Date.UTC(2026, 7, 7);
+
+// Koppelt spelers aan één naam bij ESPN. Eerst exact, daarna pas op achternaam, en nooit twee spelers aan dezelfde naam.
+function resolvePlayers(rows, list) {
+  const seen = new Map();
+  rows.forEach(r => seen.set(`${r.ck}|${r.nn}`, r));
+  const names = [...seen.values()], taken = new Set(), out = new Array(list.length).fill(null);
+  const claim = (i, r) => { if (!r) return; out[i] = `${r.ck}|${r.nn}`; taken.add(out[i]); };
+  const full = p => fold([p.f, p.x, p.l].filter(Boolean).join(' '));
+  list.forEach((p, i) => claim(i, names.find(r => r.ck === clubKey(p.c) && r.nn === full(p))));
+  list.forEach((p, i) => { if (!out[i]) claim(i, findRow(names.filter(r => !taken.has(`${r.ck}|${r.nn}`)), p)); });
+  // Speelde toen nog bij een andere club in de Eredivisie.
+  list.forEach((p, i) => { if (!out[i]) claim(i, names.find(r => r.nn === full(p) && !taken.has(`${r.ck}|${r.nn}`))); });
+  return out;
+}
+function sumStats(rows, pos) {
+  const s = { m: 0, tp: 0, cs: 0, g: 0, y: 0, y2: 0, r: 0, og: 0, ps: 0, pm: 0 };
+  for (const r of rows) {
+    if (!r.app) continue;
+    s.m++;
+    s.tp += r.gf > r.ga ? 3 : r.gf === r.ga ? 1 : 0;
+    if (r.ga === 0 && (pos === 'K' || pos === 'D')) s.cs++;
+    for (const k of ['g', 'y', 'y2', 'r', 'og', 'pm']) s[k] += r[k];
+    if (pos === 'K') s.ps += r.ps;
+  }
+  return s;
+}
+const POOL_POS = { keeper: 'K', verdediger: 'D', middenvelder: 'M', aanvaller: 'A' };
+
+function earlyFromRows(rows, poolList, squads) {
+  const by = new Map();
+  rows.forEach(r => { const k = `${r.ck}|${r.nn}`; if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
+  const list = poolList.map(p => { const t = p.naam.split(' '); return { f: t[0], x: '', l: t.slice(1).join(' '), c: p.club }; });
+  const players = {};
+  resolvePlayers(rows, list).forEach((k, i) => {
+    if (!k) return;
+    const s = sumStats(by.get(k), POOL_POS[poolList[i].pos]);
+    if (s.m) players[poolList[i].id] = s;
+  });
+  const pts = resolvePlayers(rows, squads.players).map((k, i) =>
+    k ? by.get(k).reduce((a, r) => a + playerPoints(r, squads.players[i].p), 0) : 0);
+  const teams = {};
+  squads.teams.forEach(t => { teams[t.id] = t.s.reduce((a, i) => a + pts[i], 0); });
+  return { players, teams };
+}
+
+async function crawlEarly(squads) {
+  const want = new Set(EARLY_FIXTURES), ids = new Map();
+  // Ingehaalde duels kunnen later gespeeld zijn: doorzoeken tot alles gevonden is.
+  for (let t = EARLY_FROM; t <= Date.now() && ids.size < want.size; t += 7 * 86400000) {
+    const days = Array.from({ length: 7 }, (_, i) => ymd(new Date(t + i * 86400000)));
+    const boards = await pool(days, 3, d => getUrl(`${ESPN}/scoreboard?dates=${d}`));
+    boards.forEach(b => (b.events || []).forEach(e => {
+      const c = e.competitions[0], team = side => clubKey(c.competitors.find(x => x.homeAway === side).team.displayName);
+      const k = `${team('home')}|${team('away')}`;
+      if (want.has(k) && e.status.type.completed) ids.set(k, e.id);
+    }));
+  }
+  if (ids.size < want.size) throw new Error(`Maar ${ids.size} van ${want.size} wedstrijden van speelronde 1 t/m 5 gevonden, mist: ${[...want].filter(k => !ids.has(k)).join(', ')}`);
+  const summaries = await pool([...ids.values()], 3, id => getUrl(`${ESPN}/summary?event=${id}`));
+  const { players, teams } = earlyFromRows(summaries.flatMap(matchRows), await poolRows(), squads);
+  console.log(`Speelronde 1 t/m 5: ${ids.size} wedstrijden, ${Object.keys(players).length} spelers met punten.`);
+  return { v: EARLY_VERSION, rounds: 5, matches: ids.size, players, teams };
+}
+
 /* ---------- blessures en schorsingen ---------- */
 // Homepage van blessuresenschorsingen.nl: alle clubs onder elkaar, met status,
 // reden en verwachte terugkeer. De liveblog toont alleen de wijzigingen per ronde.
@@ -713,6 +792,14 @@ async function main() {
     else console.error('Niet alle spelers van de eigen elftallen herkend:', mine.map(t => t.players.length).join('/'));
   }
 
+  // 2b. Speelronde 1 t/m 5, fictief. Verandert alleen als er iemand gewisseld is in de poule.
+  const lineupKey = data.squads.teams.map(t => `${t.id}:${t.s.map(i => data.squads.players[i].pid).join(',')}`).join(';');
+  const earlyKey = require('crypto').createHash('sha1').update(lineupKey).digest('hex').slice(0, 12);
+  if (!data.early || data.early.v !== EARLY_VERSION || data.early.key !== earlyKey) {
+    try { data.early = { key: earlyKey, ...(await crawlEarly(data.squads)) }; }
+    catch (err) { console.error('Speelronde 1 t/m 5 ophalen mislukt:', err); }
+  }
+
   // 3. Voorlopige stand. Een storing hier mag de rest van de run niet raken.
   try {
     const live = await computeLive(edition.seasonId, cur.standings, { first: edition.first }, data.squads);
@@ -776,4 +863,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(err => { console.error(err); process.exit(1); });
-module.exports = { parseInjuries, matchInjury, poolRows, decode, computeLive, parseBgi, parseClubLinks, parseClubPlayers, updateBgi };
+module.exports = { crawlEarly, earlyFromRows, resolvePlayers, parseInjuries, matchInjury, poolRows, decode, computeLive, parseBgi, parseClubLinks, parseClubPlayers, updateBgi };
